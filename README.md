@@ -17,15 +17,22 @@ Lokale Gameshow-Website für den Quiz-Abend am 18.12.2026. Ein Beamer zeigt die 
    node --version
    ```
    Es muss eine Zahl ab `v22` erscheinen.
-2. **Git installieren**, falls nicht vorhanden: <https://git-scm.com> (Mac: wird beim ersten `git`-Befehl automatisch angeboten).
-3. **Repository klonen** (einmalig, z. B. in den Ordner „Dokumente“):
+2. **Git installieren**, falls nicht vorhanden: <https://git-scm.com> (Mac: wird beim ersten `git`-Befehl automatisch angeboten). Unter Windows geht auch `winget install --id Git.Git -e`.
+   **Danach das Terminal schließen und neu öffnen**, sonst wird `git` nicht gefunden.
+3. **Nur Windows, einmalig:** PowerShell blockiert sonst `npm` („Ausführung von Skripts … deaktiviert“):
+   ```
+   Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
+   ```
+   Mit `J` bestätigen. Wer das nicht ändern möchte, schreibt überall `npm.cmd` statt `npm` (z. B. `npm.cmd start`).
+4. **Repository klonen** (einmalig, z. B. in den Ordner „Dokumente“):
    ```
    cd ~/Documents
    git clone https://github.com/ArminCorn/Quiz-Night.git
    cd Quiz-Night
    npm install
    ```
-   `npm install` braucht einmal Internet. Danach läuft alles offline.
+   `npm install` braucht einmal Internet. Danach läuft alles offline. Beim Klonen fragt GitHub eventuell nach einer Anmeldung (privates Repository).
+   Ist der Ordner schon da (Meldung „destination path 'Quiz-Night' already exists“), nicht noch einmal klonen. Stattdessen `cd ~/Documents/Quiz-Night` und `git pull`.
 
 ### Am Abend: starten
 
