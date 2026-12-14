@@ -41,6 +41,24 @@ function fail(message) {
   process.exit(1);
 }
 
+/**
+ * Make the internal ids of a flag unique (e.g. id="a" → id="pa-a"). Several
+ * flags on one page (content check) would otherwise share ids, and a flag would
+ * use another flag's star or shape.
+ */
+function prefixIds(svg, prefix) {
+  const ids = [...svg.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]);
+  let out = svg;
+  for (const id of new Set(ids)) {
+    const esc = id.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    out = out
+      .replace(new RegExp(`(\\sid=")${esc}"`, 'g'), `$1${prefix}-${id}"`)
+      .replace(new RegExp(`((?:xlink:)?href=")#${esc}"`, 'g'), `$1#${prefix}-${id}"`)
+      .replace(new RegExp(`url\\(#${esc}\\)`, 'g'), `url(#${prefix}-${id})`);
+  }
+  return out;
+}
+
 /** Clean a flag SVG: no scripts, no event handlers, no external references. */
 function sanitizeSvg(svg) {
   return svg
@@ -74,7 +92,7 @@ async function main() {
   } catch {
     fail(`No flag for ${iso} found in the package svg-country-flags.`);
   }
-  const flag = sanitizeSvg(readFileSync(flagSource, 'utf8'));
+  const flag = prefixIds(sanitizeSvg(readFileSync(flagSource, 'utf8')), lower);
   writeFileSync(`${ASSETS}flags/${lower}.svg`, `${flag}\n`);
 
   // ---- Colors

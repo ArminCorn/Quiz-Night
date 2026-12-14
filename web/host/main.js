@@ -12,7 +12,7 @@ const PHASE_NAMES = { lobby: 'Overview', intro: 'Intro', play: 'Game running', s
 
 let view = null;
 let settings = null; // device settings (buzzer mapping) from the server
-const conn = connect('host', { onState, onError: toast, onStatus, onSettings });
+const conn = connect('host', { onState, onError: toast, onStatus, onSettings, onCheck });
 const send = (scope, name, payload) => conn.send(scope, name, payload);
 
 // ---------------------------------------------------------------- Buzzer
@@ -62,6 +62,43 @@ const app = document.getElementById('app');
 const statusDot = h('span', { class: 'status-dot' });
 const statusText = h('span', {}, 'connecting …');
 const phaseBadge = h('span', { class: 'phase-badge label' });
+
+// ---------------------------------------------------------------- Content check (host only)
+// A game can offer an overview of its content (e.g. Countrivia: all countries).
+// It is only sent to this window, never to the TV.
+const checkTitle = h('h2', { class: 'display bp-title' });
+const checkBody = h('div', { class: 'check-body' });
+const checkPanel = h(
+  'div',
+  { class: 'buzzer-panel check-panel', hidden: true, role: 'dialog', 'aria-label': 'Content check' },
+  h(
+    'div',
+    { class: 'bp-box check-box' },
+    h('div', { class: 'bp-head' }, checkTitle, h('button', { class: 'btn', type: 'button', onClick: () => closeCheck() }, 'Done', h('kbd', {}, 'Esc'))),
+    checkBody,
+  ),
+);
+let checkOpenId = null;
+
+function openCheck(id, name) {
+  checkOpenId = id;
+  setText(checkTitle, `Check: ${name}`);
+  checkBody.replaceChildren(h('p', { class: 'hint' }, 'Loading …'));
+  checkPanel.hidden = false;
+  conn.raw({ t: 'check', id });
+}
+
+function closeCheck() {
+  checkOpenId = null;
+  checkPanel.hidden = true;
+  checkBody.replaceChildren();
+}
+
+function onCheck(msg) {
+  if (msg.id !== checkOpenId) return;
+  checkBody.replaceChildren();
+  formatClient(msg.id)?.mountCheck?.(checkBody, msg.data);
+}
 
 // Half-time break on/off – possible at any time
 const halfTimeBtn = h('button', { class: 'btn btn-ghost', onClick: () => send('core', 'toggleHalfTime') }, 'Half-time break');
@@ -125,6 +162,7 @@ app.append(
     h('div', { class: 'col col-right' }, previewPanel, undoPanel, legendPanel, chapterPanel),
   ),
   buzzerPanel.el,
+  checkPanel,
   toasts,
 );
 
@@ -423,6 +461,12 @@ function renderLegend(v) {
 
 window.addEventListener('keydown', (e) => {
   if (!view) return;
+  if (!checkPanel.hidden) {
+    // Content check open: Esc closes it, nothing else reacts
+    if (e.key === 'Escape') closeCheck();
+    if (e.key === ' ') e.preventDefault();
+    return;
+  }
   if (buzzerPanel.isOpen()) {
     // In the test screen: Esc closes, buzzer keys light the lamp, nothing else
     if (e.key === 'Escape') return buzzerPanel.close();
@@ -473,6 +517,9 @@ function renderChapters(v) {
     else if (!c.playable) status = 'not built yet';
 
     let action = null;
+    const check = formatClient(c.id)?.mountCheck
+      ? h('button', { class: 'btn btn-small', onClick: () => openCheck(c.id, c.name) }, 'Check content')
+      : null;
     if (v.phase === 'lobby' && c.playable) {
       action = h(
         'button',
@@ -494,7 +541,7 @@ function renderChapters(v) {
       h('span', { class: 'ch-swatch', style: { background: c.color } }),
       h('span', { class: 'ch-name' }, c.name),
       h('span', { class: 'ch-status' }, status),
-      action,
+      h('span', { class: 'ch-actions' }, check, action),
     );
   });
   // Half-time break between the games (no game, no points)

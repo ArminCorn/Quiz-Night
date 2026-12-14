@@ -673,3 +673,16 @@ body.is-offline .host-main {
   color: var(--paper);
   font-weight: 700;
 }
+
+/* ------------------------------------------------ Content check */
+
+.check-box {
+  max-width: 1100px;
+}
+.check-body {
+  margin-top: 16px;
+}
+.ch-actions {
+  display: inline-flex;
+  gap: 6px;
+}

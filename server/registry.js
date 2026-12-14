@@ -77,6 +77,7 @@ function validateServerModule(id, mod) {
     if (mod.actions != null && typeof mod.actions !== 'object') problems.push('actions must be an object');
     if (mod.view != null && typeof mod.view !== 'function') problems.push('view(state, role) must be a function');
     if (mod.onBuzz != null && typeof mod.onBuzz !== 'function') problems.push('onBuzz(state, team, api) must be a function');
+    if (mod.checkView != null && typeof mod.checkView !== 'function') problems.push('checkView(content) must be a function');
   }
   if (problems.length) throw new Error(`formats/${id}/server.js: ${problems.join(', ')}`);
 }

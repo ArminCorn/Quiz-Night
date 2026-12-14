@@ -187,6 +187,20 @@ wss.on('connection', (ws) => {
       return;
     }
 
+    // Content check of a game (e.g. all countries at a glance) – host only, never on the TV
+    if (msg.t === 'check') {
+      if (ws.role !== 'host') return sendError(ws, 'Only the host view may check content.');
+      const id = String(msg.id ?? '');
+      const mod = registry.module(id);
+      if (typeof mod?.checkView !== 'function') return sendError(ws, 'This game has no content check.');
+      try {
+        ws.send(JSON.stringify({ t: 'check', id, data: mod.checkView(registry.loadContent(id)) }));
+      } catch (err) {
+        sendError(ws, err.message);
+      }
+      return;
+    }
+
     if (msg.t === 'buzzerTest') {
       if (ws.role !== 'host') return;
       if (msg.on) buzzerTestOwner = ws;

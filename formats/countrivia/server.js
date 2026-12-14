@@ -14,7 +14,7 @@
 //   tried     – { A, B }: has already buzzed for THIS clue
 //   result    – { team, stage, points } | null (after the reveal)
 //   results   – list of all country results
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readFileSync, statSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
 const ASSETS = fileURLToPath(new URL('./assets/', import.meta.url));
@@ -24,15 +24,19 @@ const PLACEHOLDER = /\[(COUNTRY|HINT)\]/;
 export const STAGES = ['Flag colors', 'Continent', 'Outline', 'Hint'];
 
 // SVGs are only read when needed and then cached – the game state only stores
-// paths so that data/state.json stays small.
+// paths so that data/state.json stays small. A changed file (e.g. a country
+// generated again while the server runs) is read again.
 const svgCache = new Map();
 function svg(rel) {
   if (!rel) return null;
-  if (!svgCache.has(rel)) {
-    const file = ASSETS + rel;
-    svgCache.set(rel, existsSync(file) ? readFileSync(file, 'utf8') : null);
-  }
-  return svgCache.get(rel);
+  const file = ASSETS + rel;
+  if (!existsSync(file)) return null;
+  const mtime = statSync(file).mtimeMs;
+  const hit = svgCache.get(rel);
+  if (hit?.mtime === mtime) return hit.text;
+  const text = readFileSync(file, 'utf8');
+  svgCache.set(rel, { mtime, text });
+  return text;
 }
 const assetExists = (rel) => typeof rel === 'string' && /^[a-z0-9/_-]+\.svg$/i.test(rel) && !rel.includes('..') && existsSync(ASSETS + rel);
 
@@ -167,6 +171,32 @@ export default {
       if (s.phase !== 'running' && s.phase !== 'idle') api.fail(s.phase === 'answering' ? 'Judge the answer first: R or F.' : 'This country has already been revealed.');
       resolve(s, api, null);
     },
+  },
+
+  // Content check for the host (all countries at a glance, before the evening).
+  // Shows every entry – also incomplete ones, with the reason.
+  checkView(content) {
+    const entries = Array.isArray(content?.countries) ? content.countries : [];
+    return {
+      points: validPoints(content?.points) ?? DEFAULT_POINTS,
+      countries: entries.map((e, i) => {
+        const { country, problems } = checkEntry(e);
+        const outline = country?.outline ?? (assetExists(e?.outline) ? e.outline : null);
+        return {
+          nr: i + 1,
+          ok: Boolean(country),
+          problems: problems ?? [],
+          iso: e?.iso ?? '',
+          name: e?.name ?? '',
+          continent: e?.continent ?? '',
+          colors: country?.colors ?? (Array.isArray(e?.colors) ? e.colors : []),
+          hint: e?.hint ?? '',
+          coreTerritoryOnly: e?.coreTerritoryOnly !== false,
+          flag: assetExists(e?.flag) ? svg(e.flag) : null,
+          outline: outline ? svg(outline) : null,
+        };
+      }),
+    };
   },
 
   // A buzz arrived (the core has already locked all buzzers)

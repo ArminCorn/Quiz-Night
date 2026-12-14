@@ -23,7 +23,7 @@ export default {
     if (!fv) return null;
     const country = `Country ${fv.countryNr} of ${fv.countryTotal}`;
     if (fv.phase === 'resolved') return `${country} · Reveal`;
-    return fv.stage >= 1 ? `${country} · Clue ${fv.stage}` : country;
+    return fv.stage >= 1 ? `${country} · Clue ${fv.stage} of 4` : country;
   },
 
   nextStep(fv, view) {
@@ -53,6 +53,7 @@ export default {
 
   mountScreen,
   mountHost,
+  mountCheck,
 };
 
 // ================================================================ Screen
@@ -266,7 +267,7 @@ function mountHost(root, { send, buzz }) {
       }
 
       // Country
-      setText(countryLabel, `Country ${fv.countryNr} of ${fv.countryTotal}${fv.phase === 'resolved' ? ' · revealed' : fv.stage ? ` · Clue ${fv.stage}` : ''}`);
+      setText(countryLabel, `Country ${fv.countryNr} of ${fv.countryTotal}${fv.phase === 'resolved' ? ' · revealed' : fv.stage ? ` · Clue ${fv.stage} of 4` : ''}`);
       setText(countryName, fv.name);
       badge.hidden = !fv.example;
       setSvg(flag, fv.flag);
@@ -333,4 +334,44 @@ function mountHost(root, { send, buzz }) {
       );
     },
   };
+}
+
+// ================================================================ Content check (host only)
+
+// All countries below each other: colors, outline, flag, continent, hint.
+function mountCheck(root, data) {
+  const ok = data.countries.filter((c) => c.ok).length;
+  root.append(
+    h('p', { class: 'hint ctv-c-summary' }, `${ok} of ${data.countries.length} countries playable · points per clue: ${data.points.join(' · ')}. Colors are shown in the order of the TV (by lightness).`),
+    h(
+      'ol',
+      { class: 'ctv-c-list' },
+      data.countries.map((c) => {
+        const outline = h('div', { class: 'ctv-c-outline' });
+        const flag = h('div', { class: 'ctv-c-flag' });
+        setSvg(outline, c.outline);
+        setSvg(flag, c.flag);
+        return h(
+          'li',
+          { class: `ctv-c-row${c.ok ? '' : ' is-problem'}` },
+          h('div', { class: 'ctv-c-nr num' }, String(c.nr).padStart(2, '0')),
+          h(
+            'div',
+            { class: 'ctv-c-main' },
+            h('div', { class: 'ctv-c-name' }, c.name || '—', h('span', { class: 'ctv-c-iso label' }, c.iso)),
+            h('div', { class: 'ctv-c-continent' }, c.continent || '—', c.coreTerritoryOnly ? '' : ' · full territory'),
+            h('div', { class: 'ctv-c-hint' }, c.hint || '—'),
+            c.ok ? null : h('div', { class: 'ctv-c-problems' }, `Skipped: ${c.problems.join(', ')}`),
+            h(
+              'div',
+              { class: 'ctv-c-colors' },
+              c.colors.map((hex) => h('span', { class: 'ctv-c-color' }, h('span', { class: 'ctv-c-swatch', style: { background: hex } }), hex)),
+            ),
+          ),
+          outline,
+          flag,
+        );
+      }),
+    ),
+  );
 }

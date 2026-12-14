@@ -7,6 +7,7 @@ import { flagColors, sortByLightness } from '../scripts/lib/colors.js';
 import { lookupCountry, mapContinent } from '../scripts/lib/countries.js';
 import { corePolygons, findCountry, outlineSvg } from '../scripts/lib/geo.js';
 import { formatJson } from '../scripts/country.js';
+import { geoBounds } from 'd3-geo';
 
 const require = createRequire(import.meta.url);
 const flag = (iso) => readFileSync(require.resolve(`svg-country-flags/svg/${iso}.svg`), 'utf8');
@@ -60,4 +61,34 @@ test('Outline SVG: standalone, no color in the code, handy size', () => {
 
 test('JSON output: lists on one line', () => {
   assert.equal(formatJson({ a: [1, 2], b: ['#FFF', '#000'] }), '{\n  "a": [1, 2],\n  "b": ["#FFF", "#000"]\n}\n');
+});
+
+test('Recognized borders: Morocco without Western Sahara (south border 27°40′ N)', () => {
+  const ma = findCountry(lookupCountry('MA').numeric);
+  const [[west, south], [, north]] = geoBounds(ma);
+  assert.ok(Math.abs(south - (27 + 40 / 60)) < 0.01, `south border ${south}`);
+  assert.ok(north > 35.5 && west > -13.5, 'the rest of Morocco is unchanged');
+});
+
+test('Countrivia data: borders of the special cases', () => {
+  const b = (iso) => geoBounds(findCountry(lookupCountry(iso).numeric));
+  assert.ok(b('GE')[0][0] < 40.1, 'Georgia includes Abkhazia (west to ~40° E)');
+  assert.ok(b('SD')[0][1] > 8, 'Sudan without South Sudan (south border ~8.7° N)');
+  const my = corePolygons(findCountry(lookupCountry('MY').numeric));
+  assert.ok(!my.kept.some((p) => p[0].some(([lon]) => lon < 105)), 'core territory alone would lose the peninsula → Malaysia uses the full outline');
+  const nz = corePolygons(findCountry(lookupCountry('NZ').numeric), 200);
+  const bigParts = nz.kept.filter((p) => p[0].length > 200).length;
+  assert.ok(bigParts >= 2, 'New Zealand keeps North and South Island');
+});
+
+test('Flag ids are unique per country (several flags on one page)', async () => {
+  const { readdirSync, readFileSync: read } = await import('node:fs');
+  const dir = new URL('../formats/countrivia/assets/flags/', import.meta.url);
+  const seen = new Map();
+  for (const file of readdirSync(dir)) {
+    for (const [, id] of read(new URL(file, dir), 'utf8').matchAll(/\sid="([^"]+)"/g)) {
+      assert.ok(!seen.has(id), `id "${id}" in ${file} and ${seen.get(id)}`);
+      seen.set(id, file);
+    }
+  }
 });

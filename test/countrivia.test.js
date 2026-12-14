@@ -23,13 +23,53 @@ function start() {
 }
 const buzz = (run, team) => run('core', 'buzz', { team, source: 'key' });
 
-test('Registry: Countrivia is playable, placeholders are skipped and reported', () => {
+test('Registry: Countrivia is playable with the 20 real countries, no warnings', () => {
   assert.equal(registry.get('countrivia').playable, true);
   const { get, host } = start();
-  assert.equal(get().formatState.countries.length, 3);
-  assert.equal(host().format.warnings.length, 7);
-  assert.deepEqual(host().format.warnings[0].problems, ['country missing', 'hint missing', 'ISO code missing', 'continent must be one of Europe, Asia, Africa, North America, South America, Oceania', 'colors missing or not #RRGGBB values', 'flag file missing', 'outline file missing']);
-  assert.equal(host().format.example, true);
+  assert.equal(get().formatState.countries.length, 20);
+  assert.deepEqual(host().format.warnings, []);
+  assert.equal(host().format.example, false);
+});
+
+test('Content: order, names, continents, hints and flag colors of all 20 countries', () => {
+  const content = registry.loadContent('countrivia');
+  const rows = content.countries.map((c) => [c.iso, c.name, c.continent, [...c.colors].sort().join(' ')]);
+  assert.deepEqual(rows, [
+    ['JP', 'Japan', 'Asia', '#BC002D #FFFFFF'],
+    ['CU', 'Cuba', 'North America', '#002A8F #CF142B #FFFFFF'],
+    ['SD', 'Sudan', 'Africa', '#000000 #007229 #D21034 #FFFFFF'],
+    ['AL', 'Albania', 'Europe', '#000000 #FF0000'],
+    ['NZ', 'New Zealand', 'Oceania', '#012169 #C8102E #FFFFFF'],
+    ['VN', 'Vietnam', 'Asia', '#DA251D #FFFF00'],
+    ['SN', 'Senegal', 'Africa', '#00853F #E31B23 #FDEF42'],
+    ['MY', 'Malaysia', 'Asia', '#010066 #CC0001 #FFCC00 #FFFFFF'],
+    ['CH', 'Switzerland', 'Europe', '#D52B1E #FFFFFF'],
+    ['PA', 'Panama', 'North America', '#005293 #D21034 #FFFFFF'],
+    ['PE', 'Peru', 'South America', '#D91023 #FFFFFF'],
+    ['BE', 'Belgium', 'Europe', '#000000 #ED2939 #FAE042'],
+    ['MA', 'Morocco', 'Africa', '#006233 #C1272D'],
+    ['TH', 'Thailand', 'Asia', '#2D2A4A #A51931 #F4F5F8'],
+    ['VE', 'Venezuela', 'South America', '#00247D #CF142B #FFCC00 #FFFFFF'],
+    ['LT', 'Lithuania', 'Europe', '#006A44 #C1272D #FDB913'],
+    ['GE', 'Georgia', 'Asia', '#FF0000 #FFFFFF'],
+    ['DZ', 'Algeria', 'Africa', '#006233 #D21034 #FFFFFF'],
+    ['LR', 'Liberia', 'Africa', '#002868 #BF0A30 #FFFFFF'],
+    ['LU', 'Luxembourg', 'Europe', '#00A1DE #ED2939 #FFFFFF'],
+  ]);
+  assert.equal(content.countries[0].hint, '4th biggest economy in the world');
+  assert.equal(content.countries[19].hint, "The world's only remaining Grand Duchy, all public transport is free");
+  assert.ok(content.countries.every((c) => c.hint && !c.example));
+  assert.equal(content.countries.find((c) => c.iso === 'MY').coreTerritoryOnly, false, 'Malaysia with both parts');
+  assert.deepEqual(content.introRules, [
+    'Guess the country from four clues: flag colors, continent, outline, hint.',
+    'Buzz once per clue – the earlier, the more points (100 · 75 · 55 · 40).',
+  ]);
+});
+
+test('Content check: all 20 countries with flag and outline, only via the host check', () => {
+  const data = registry.module('countrivia').checkView(registry.loadContent('countrivia'));
+  assert.equal(data.countries.length, 20);
+  assert.ok(data.countries.every((c) => c.ok && c.flag.startsWith('<svg') && c.outline.startsWith('<svg')));
 });
 
 test('Hit on clue 1: 100 points, reveal, sounds', () => {
@@ -115,32 +155,29 @@ test('Space is blocked while a team is answering', () => {
 });
 
 test('End of game: game winner and global points (winner and tie)', () => {
-  // Winner: A hits twice, B once
-  let t = start();
-  for (const team of ['A', 'B', 'A']) {
-    t.run('core', 'next');
-    buzz(t.run, team);
-    t.run('format', 'correct');
-    t.run('core', 'next'); // next country / end of game after the last one
+  // play all 20 countries: hits only where given, otherwise reveal without a hit
+  function playAll(hits) {
+    const t = start();
+    for (let i = 0; i < 20; i++) {
+      t.run('core', 'next'); // clue 1
+      if (hits[i]) {
+        buzz(t.run, hits[i]);
+        t.run('format', 'correct');
+      } else {
+        t.run('format', 'resolve');
+      }
+      t.run('core', 'next'); // next country / end of game after the last one
+    }
+    return t;
   }
+  let t = playAll({ 0: 'A', 1: 'B', 5: 'A' });
   assert.equal(t.get().phase, 'summary');
   assert.equal(t.get().summary.step, 'result');
   assert.deepEqual(t.get().summary.formatPoints, { A: 200, B: 100 });
   assert.equal(t.get().summary.winner, 'A');
   assert.deepEqual(t.get().summary.add, { A: 2, B: 0 });
 
-  // Tie: A and B once each on clue 1, third country without a hit
-  t = start();
-  for (const team of ['A', 'B', null]) {
-    t.run('core', 'next');
-    if (team) {
-      buzz(t.run, team);
-      t.run('format', 'correct');
-    } else {
-      t.run('format', 'resolve');
-    }
-    t.run('core', 'next');
-  }
+  t = playAll({ 3: 'A', 7: 'B' });
   assert.equal(t.get().summary.winner, null);
   assert.deepEqual(t.get().summary.add, { A: 2, B: 2 }, 'tie: both teams get the global points');
 });

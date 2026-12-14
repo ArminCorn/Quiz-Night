@@ -28,7 +28,8 @@ before(async () => {
     child.stdout.on('data', (d) => {
       output += d;
       const m = /localhost:(\d+)\/host/.exec(output);
-      if (m) {
+      // wait for the last start line, so the whole start output has arrived
+      if (m && output.includes('Stop with Ctrl+C')) {
         clearTimeout(timer);
         resolve(Number(m[1]));
       }

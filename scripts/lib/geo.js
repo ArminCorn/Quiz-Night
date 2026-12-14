@@ -14,12 +14,50 @@ function topology10m() {
   return cache10m;
 }
 
+// Natural Earth shows some areas as they are administered, not as they are
+// internationally recognized. These countries are cut back to the recognized
+// border (Countrivia uses internationally recognized borders):
+//   Morocco (504): without Western Sahara – the border is the parallel 27°40′ N.
+const RECOGNIZED_BORDERS = {
+  504: { minLat: 27 + 40 / 60 },
+};
+
 /** Country geometry (GeoJSON feature) by ISO numeric code, e.g. "392" for Japan. */
 export function findCountry(numericCode) {
   const topo = topology10m();
   const geom = topo.objects.countries.geometries.find((g) => g.id === numericCode);
   if (!geom) return null;
-  return feature(topo, geom);
+  const f = feature(topo, geom);
+  const clip = RECOGNIZED_BORDERS[Number(numericCode)];
+  if (clip?.minLat != null) {
+    const polys = polygonsOf(f)
+      .map((poly) => poly.map((ring) => clipRingMinLat(ring, clip.minLat)).filter((ring) => ring.length >= 4))
+      .filter((poly) => poly.length > 0);
+    f.geometry = { type: 'MultiPolygon', coordinates: polys };
+  }
+  return f;
+}
+
+// Sutherland–Hodgman: keep the part of a ring north of minLat (closed ring in, closed ring out)
+function clipRingMinLat(ring, minLat) {
+  const out = [];
+  const inside = (p) => p[1] >= minLat;
+  const cross = (a, b) => {
+    const t = (minLat - a[1]) / (b[1] - a[1]);
+    return [a[0] + t * (b[0] - a[0]), minLat];
+  };
+  for (let i = 0; i < ring.length - 1; i++) {
+    const a = ring[i];
+    const b = ring[i + 1];
+    if (inside(a)) {
+      out.push(a);
+      if (!inside(b)) out.push(cross(a, b));
+    } else if (inside(b)) {
+      out.push(cross(a, b));
+    }
+  }
+  if (out.length) out.push(out[0]);
+  return out;
 }
 
 /** All polygons of a feature as a list of polygon coordinates. */

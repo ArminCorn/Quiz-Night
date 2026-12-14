@@ -3,7 +3,7 @@
 // After every change the server sends the complete state (view) for the
 // respective role. The windows keep no game state themselves.
 
-export function connect(role, { onState, onError, onStatus, onSettings } = {}) {
+export function connect(role, { onState, onError, onStatus, onSettings, onCheck } = {}) {
   let ws = null;
   let attempt = 0;
 
@@ -26,6 +26,7 @@ export function connect(role, { onState, onError, onStatus, onSettings } = {}) {
       }
       if (msg.t === 'state') onState?.(msg);
       else if (msg.t === 'settings') onSettings?.(msg);
+      else if (msg.t === 'check') onCheck?.(msg);
       else if (msg.t === 'error') onError?.(msg.message);
     });
 
