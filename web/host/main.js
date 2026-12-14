@@ -1,4 +1,4 @@
-// Gamemaster-Ansicht (/host): Steuerung, Vorschau, Tastaturkürzel.
+// Host view (/host): controls, preview, keyboard shortcuts.
 import '../styles/base.css';
 import './host.css';
 import { connect } from '../core/connection.js';
@@ -8,10 +8,10 @@ import { createGamepadReader } from '../core/buzzer.js';
 import { createBuzzerPanel } from './buzzer-panel.js';
 
 const TEAMS = ['A', 'B'];
-const PHASE_NAMES = { lobby: 'Übersicht', intro: 'Intro', play: 'Format läuft', summary: 'Zwischenstand' };
+const PHASE_NAMES = { lobby: 'Overview', intro: 'Intro', play: 'Game running', summary: 'Standings' };
 
 let view = null;
-let settings = null; // Geräte-Einstellungen (Buzzer-Zuordnung) vom Server
+let settings = null; // device settings (buzzer mapping) from the server
 const conn = connect('host', { onState, onError: toast, onStatus, onSettings });
 const send = (scope, name, payload) => conn.send(scope, name, payload);
 
@@ -34,17 +34,17 @@ const gamepads = createGamepadReader({
 
 function buzz(team, source) {
   if (source === 'manual' && view && !view.buzzer?.open?.[team]) {
-    return toast(`Buzzer für ${view.teams[team]} ist gerade nicht freigegeben.`);
+    return toast(`The buzzer for ${view.teams[team]} is not open right now.`);
   }
   send('core', 'buzz', { team, source });
 }
 
-/** Ist die Taste schon anders belegt? Gibt eine Beschreibung zurück oder null. */
+/** Is the key already used? Returns a description or null. */
 function keyConflict(key) {
-  if (key === ' ' || key === 'z') return 'Kern (Leertaste / Rückgängig)';
+  if (key === ' ' || key === 'z') return 'core (Space / Undo)';
   for (const [id, client] of Object.entries(allFormatClients())) {
     const hit = (client.shortcuts ?? []).find((s) => s.key.toLowerCase() === key);
-    if (hit) return `Format „${id}“`;
+    if (hit) return `game "${id}"`;
   }
   return null;
 }
@@ -55,60 +55,60 @@ function buzzerKeyTeam(key) {
   return key === keys.A ? 'A' : key === keys.B ? 'B' : null;
 }
 
-// ================================================================ Gerüst
+// ================================================================ Layout
 
 const app = document.getElementById('app');
 
 const statusDot = h('span', { class: 'status-dot' });
-const statusText = h('span', {}, 'verbinde …');
+const statusText = h('span', {}, 'connecting …');
 const phaseBadge = h('span', { class: 'phase-badge label' });
 
 const header = h(
   'header',
   { class: 'host-header' },
-  h('div', { class: 'brand' }, h('span', { class: 'brand-title display' }, 'Quiz Night'), h('span', { class: 'brand-sub label' }, 'Gamemaster')),
+  h('div', { class: 'brand' }, h('span', { class: 'brand-title display' }, 'Quiz Night'), h('span', { class: 'brand-sub label' }, 'Host')),
   phaseBadge,
   h(
     'div',
     { class: 'header-right' },
     h('span', { class: 'status' }, statusDot, statusText),
     h('button', { class: 'btn btn-ghost', onClick: () => buzzerPanel.open() }, 'Buzzer'),
-    h('button', { class: 'btn btn-ghost', onClick: openScreenWindow }, 'Beamer-Fenster öffnen'),
-    h('button', { class: 'btn btn-danger-ghost', onClick: newGame }, 'Neues Spiel'),
+    h('button', { class: 'btn btn-ghost', onClick: openScreenWindow }, 'Open TV window'),
+    h('button', { class: 'btn btn-danger-ghost', onClick: newGame }, 'New game'),
   ),
 );
 
-// Nächster Schritt
+// Next step
 const nextLabel = h('div', { class: 'next-label' });
 const nextDetail = h('div', { class: 'next-detail' });
-const nextBtn = h('button', { class: 'btn btn-primary btn-big', onClick: () => send('core', 'next') }, 'Weiter', h('kbd', {}, 'Leertaste'));
-const nextPanel = panel('Nächster Schritt', h('div', { class: 'next-row' }, h('div', { class: 'next-text' }, nextLabel, nextDetail), nextBtn), 'panel-next');
+const nextBtn = h('button', { class: 'btn btn-primary btn-big', onClick: () => send('core', 'next') }, 'Next', h('kbd', {}, 'Space'));
+const nextPanel = panel('Next step', h('div', { class: 'next-row' }, h('div', { class: 'next-text' }, nextLabel, nextDetail), nextBtn), 'panel-next');
 
-// Phasen-Bereich (wechselt je nach Phase)
+// Phase area (changes with the phase)
 const phaseTitle = h('h2', { class: 'panel-title label' });
 const phaseBody = h('div', { class: 'phase-body' });
 const phasePanel = h('section', { class: 'panel panel-phase' }, phaseTitle, phaseBody);
 let phase = null; // { key, update, destroy }
 
-// Punkte
+// Points
 const points = createPointsPanel();
 
-// Rückgängig
+// Undo
 const undoLabel = h('div', { class: 'undo-label' });
-const undoBtn = h('button', { class: 'btn btn-big', onClick: undo }, 'Rückgängig', h('kbd', {}, 'Z'));
-const undoPanel = panel('Rückgängig', h('div', { class: 'undo-row' }, undoBtn, undoLabel));
+const undoBtn = h('button', { class: 'btn btn-big', onClick: undo }, 'Undo', h('kbd', {}, 'Z'));
+const undoPanel = panel('Undo', h('div', { class: 'undo-row' }, undoBtn, undoLabel));
 
-// Vorschau
-const preview = h('iframe', { class: 'preview-frame', src: '/screen?preview=1', title: 'Beamer-Vorschau', tabindex: '-1' });
-const previewPanel = panel('Beamer-Vorschau (live)', h('div', { class: 'preview-box' }, preview));
+// Preview
+const preview = h('iframe', { class: 'preview-frame', src: '/screen?preview=1', title: 'TV preview', tabindex: '-1' });
+const previewPanel = panel('TV preview (live)', h('div', { class: 'preview-box' }, preview));
 
-// Kürzel
+// Shortcuts
 const legendList = h('dl', { class: 'legend' });
-const legendPanel = panel('Tastaturkürzel', legendList);
+const legendPanel = panel('Keyboard shortcuts', legendList);
 
-// Ablauf
+// Running order
 const chapterList = h('ol', { class: 'chapter-list' });
-const chapterPanel = panel('Ablauf des Abends', chapterList);
+const chapterPanel = panel('Running order', chapterList);
 
 const toasts = h('div', { class: 'toasts', 'aria-live': 'polite' });
 
@@ -128,11 +128,11 @@ function panel(title, body, extraClass = '') {
   return h('section', { class: `panel ${extraClass}` }, h('h2', { class: 'panel-title label' }, title), body);
 }
 
-// ================================================================ Zustand
+// ================================================================ State
 
 function onStatus(online) {
   statusDot.classList.toggle('is-online', online);
-  setText(statusText, online ? 'verbunden' : 'getrennt – verbinde neu …');
+  setText(statusText, online ? 'connected' : 'disconnected – reconnecting …');
   document.body.classList.toggle('is-offline', !online);
 }
 
@@ -153,7 +153,7 @@ function render() {
   setText(phaseBadge, PHASE_NAMES[v.phase] ?? v.phase);
   phaseBadge.style.setProperty('--c', v.current?.color ?? 'var(--paper-faint)');
 
-  // Nächster Schritt
+  // Next step
   const step = nextStep(v);
   setText(nextLabel, step.label);
   setText(nextDetail, step.detail ?? '');
@@ -172,37 +172,37 @@ function render() {
 
   points.update(v);
 
-  // Rückgängig
+  // Undo
   undoBtn.disabled = !v.undo;
-  setText(undoLabel, v.undo ? `Letzte Aktion: ${v.undo.label}` : 'Noch nichts zum Rückgängigmachen.');
+  setText(undoLabel, v.undo ? `Last action: ${v.undo.label}` : 'Nothing to undo yet.');
 
   renderLegend(v);
   renderChapters(v);
 }
 
-// ================================================================ Nächster Schritt
+// ================================================================ Next step
 
 function nextStep(v) {
   switch (v.phase) {
     case 'lobby':
       return v.next
-        ? { label: `${v.next.name} starten`, detail: 'Der Beamer zeigt den Intro-Screen des Formats.' }
-        : { label: 'Alle spielbaren Formate sind gespielt.', disabled: true };
+        ? { label: `Start ${v.next.name}`, detail: 'The TV shows the intro screen of the game.' }
+        : { label: 'All playable games have been played.', disabled: true };
     case 'intro':
-      return { label: `Intro beenden – ${v.current.name} beginnt`, detail: 'Die Bauchbinde fährt ein, die Formatpunkte erscheinen.' };
+      return { label: `End intro – ${v.current.name} begins`, detail: 'The lower third slides in, the game points appear.' };
     case 'play': {
       const client = formatClient(v.current?.id);
-      return client?.nextStep?.(v.format, v) ?? { label: 'Nächster Schritt' };
+      return client?.nextStep?.(v.format, v) ?? { label: 'Next step' };
     }
     case 'summary': {
       const s = v.summary;
       if (s.step === 'result') {
-        return { label: 'Zwischenstand zeigen', detail: `Danach Globalpunkte: ${v.teams.A} +${s.add.A}, ${v.teams.B} +${s.add.B}.` };
+        return { label: 'Show the standings', detail: `Then global points: ${v.teams.A} +${s.add.A}, ${v.teams.B} +${s.add.B}.` };
       }
-      if (s.applied) return { label: 'Zur Übersicht', detail: 'Der Beamer zeigt den Gesamtstand und das nächste Format.' };
+      if (s.applied) return { label: 'Back to the overview', detail: 'The TV shows the overall standings and the next game.' };
       return {
-        label: 'Globalpunkte in den Gesamtstand übernehmen',
-        detail: `${v.teams.A} +${s.add.A}, ${v.teams.B} +${s.add.B} – die Zahlen zählen hoch.`,
+        label: 'Add the global points to the standings',
+        detail: `${v.teams.A} +${s.add.A}, ${v.teams.B} +${s.add.B} – the numbers count up.`,
       };
     }
     default:
@@ -210,14 +210,14 @@ function nextStep(v) {
   }
 }
 
-// ================================================================ Phasen
+// ================================================================ Phases
 
 function createPhase(v) {
   switch (v.phase) {
     case 'lobby':
       return createLobbyPhase(v);
     case 'intro':
-      phaseBody.append(h('p', { class: 'hint' }, 'Der Beamer zeigt gerade den Intro-Screen. Mit der Leertaste beginnt das Format.'));
+      phaseBody.append(h('p', { class: 'hint' }, 'The TV is showing the intro screen. Space starts the game.'));
       return { title: (x) => `Intro · ${x.current.name}`, update() {} };
     case 'play':
       return createPlayPhase(v);
@@ -245,20 +245,20 @@ function createLobbyPhase(v) {
       },
     },
     fields,
-    h('button', { class: 'btn', type: 'submit' }, 'Namen speichern'),
+    h('button', { class: 'btn', type: 'submit' }, 'Save names'),
   );
   const hint = h('p', { class: 'hint' });
   phaseBody.append(form, hint);
 
   return {
-    title: () => 'Übersicht · Teams',
+    title: () => 'Overview · Teams',
     update(x) {
       for (const team of TEAMS) if (document.activeElement !== inputs[team]) inputs[team].value = x.teams[team];
       setText(
         hint,
         x.next
-          ? `Leertaste startet ${x.next.name}. Ein anderes Format startest du rechts im Ablauf.`
-          : 'Alle spielbaren Formate sind gespielt. Weitere Formate kommen als Module dazu.',
+          ? `Space starts ${x.next.name}. To start a different game, use the running order on the right.`
+          : 'All playable games have been played.',
       );
     },
   };
@@ -272,10 +272,10 @@ function createPlayPhase(v) {
     {
       class: 'btn btn-danger-ghost',
       onClick() {
-        if (confirm(`${view.current.name} jetzt beenden und zum Zwischenstand wechseln?`)) send('core', 'endFormat');
+        if (confirm(`End ${view.current.name} now and go to the standings?`)) send('core', 'endFormat');
       },
     },
-    'Format beenden',
+    'End game',
   );
   phaseBody.append(box, h('div', { class: 'phase-actions' }, endBtn));
 
@@ -287,7 +287,7 @@ function createPlayPhase(v) {
         formatId: v.current.id,
       })
     : null;
-  if (!inner) box.append(h('p', { class: 'hint' }, 'Dieses Format hat keine Gamemaster-Steuerung.'));
+  if (!inner) box.append(h('p', { class: 'hint' }, 'This game has no host controls.'));
 
   return {
     title: (x) => x.current.name,
@@ -301,7 +301,7 @@ function createSummaryPhase() {
   const table = h(
     'table',
     { class: 'summary-table' },
-    h('thead', {}, h('tr', {}, h('th', {}, 'Team'), h('th', {}, 'Formatpunkte'), h('th', {}, 'Gesamt vorher'), h('th', {}, 'Globalpunkte'), h('th', {}, 'Gesamt neu'))),
+    h('thead', {}, h('tr', {}, h('th', {}, 'Team'), h('th', {}, 'Game points'), h('th', {}, 'Total before'), h('th', {}, 'Global points'), h('th', {}, 'Total after'))),
     h(
       'tbody',
       {},
@@ -316,26 +316,26 @@ function createSummaryPhase() {
   phaseBody.append(table, status);
 
   return {
-    title: (x) => `Zwischenstand · nach ${x.summary.formatName}`,
+    title: (x) => `Standings · after ${x.summary.formatName}`,
     update(x) {
       const s = x.summary;
       for (const team of TEAMS) {
         const r = rows[team];
-        setText(r.name, `${x.teams[team]}${s.winner === team ? ' (Formatsieger)' : ''}`);
+        setText(r.name, `${x.teams[team]}${s.winner === team ? ' (game winner)' : ''}`);
         setText(r.fp, formatNumber(s.formatPoints?.[team] ?? 0));
         setText(r.before, formatNumber(s.before[team]));
         setText(r.add, `+${formatNumber(s.add[team])}`);
         setText(r.after, formatNumber(s.before[team] + s.add[team]));
       }
-      let text = 'Noch nicht übernommen. Leertaste startet die Animation auf dem Beamer.';
-      if (s.step === 'result') text = `Der Beamer zeigt den Formatsieger${s.winner ? '' : ' (Gleichstand: beide bekommen die Globalpunkte)'}. Leertaste zeigt den Zwischenstand.`;
-      else if (s.applied) text = 'Übernommen. Der Beamer zeigt den neuen Gesamtstand.';
+      let text = 'Not added yet. Space starts the animation on the TV.';
+      if (s.step === 'result') text = `The TV shows the game winner${s.winner ? '' : ' (tie: both teams get the global points)'}. Space shows the standings.`;
+      else if (s.applied) text = 'Added. The TV shows the new overall standings.';
       setText(status, text);
     },
   };
 }
 
-// ================================================================ Punkte
+// ================================================================ Points
 
 function createPointsPanel() {
   const makeRows = (scope) =>
@@ -349,9 +349,9 @@ function createPointsPanel() {
 
   const formatRows = makeRows('format');
   const totalRows = makeRows('total');
-  const formatBlock = h('div', { class: 'pt-block' }, h('h3', { class: 'pt-title label' }, 'Formatpunkte'), formatRows.map((r) => r.el));
-  const totalBlock = h('div', { class: 'pt-block' }, h('h3', { class: 'pt-title label' }, 'Gesamtpunkte (Korrektur)'), totalRows.map((r) => r.el));
-  const el = panel('Punkte', h('div', { class: 'pt-grid' }, formatBlock, totalBlock));
+  const formatBlock = h('div', { class: 'pt-block' }, h('h3', { class: 'pt-title label' }, 'Game points'), formatRows.map((r) => r.el));
+  const totalBlock = h('div', { class: 'pt-block' }, h('h3', { class: 'pt-title label' }, 'Total points (correction)'), totalRows.map((r) => r.el));
+  const el = panel('Points', h('div', { class: 'pt-grid' }, formatBlock, totalBlock));
 
   return {
     el,
@@ -371,10 +371,10 @@ function createPointsPanel() {
   };
 }
 
-// ================================================================ Kürzel
+// ================================================================ Shortcuts
 
 function activeShortcuts(v) {
-  const list = [{ key: ' ', keyLabel: 'Leertaste', label: 'Nächster Schritt', run: () => send('core', 'next') }];
+  const list = [{ key: ' ', keyLabel: 'Space', label: 'Next step', run: () => send('core', 'next') }];
   if (v?.phase === 'play') {
     const client = formatClient(v.current?.id);
     for (const s of client?.shortcuts ?? []) {
@@ -387,19 +387,19 @@ function activeShortcuts(v) {
           : () => send(s.scope === 'core' ? 'core' : 'format', s.action, s.payload ?? {}),
       });
     }
-    // Tastatur-Buzzer nur zeigen, wenn das Format Buzzer benutzt
+    // Only show the keyboard buzzers if the game uses buzzers
     if (client?.buzzer && settings) {
       for (const team of TEAMS) {
         list.push({
           key: settings.buzzer.keys[team],
           keyLabel: settings.buzzer.keys[team].toUpperCase(),
-          label: `Tastatur-Buzzer ${v.teams[team]}`,
+          label: `Keyboard buzzer ${v.teams[team]}`,
           run: () => buzz(team, 'key'),
         });
       }
     }
   }
-  list.push({ key: 'z', keyLabel: 'Z', label: 'Rückgängig', run: undo });
+  list.push({ key: 'z', keyLabel: 'Z', label: 'Undo', run: undo });
   return list;
 }
 
@@ -411,7 +411,7 @@ function renderLegend(v) {
 window.addEventListener('keydown', (e) => {
   if (!view) return;
   if (buzzerPanel.isOpen()) {
-    // Im Testscreen: Esc schließt, Buzzer-Tasten lassen die Lampe leuchten, sonst nichts
+    // In the test screen: Esc closes, buzzer keys light the lamp, nothing else
     if (e.key === 'Escape') return buzzerPanel.close();
     if (e.target instanceof Element && e.target.closest('input')) return;
     const team = buzzerKeyTeam(e.key.toLowerCase());
@@ -431,7 +431,7 @@ window.addEventListener('keydown', (e) => {
   const key = e.key === ' ' || e.code === 'Space' ? ' ' : e.key.toLowerCase();
   const shortcut = activeShortcuts(view).find((s) => s.key === key);
   if (!shortcut) {
-    // Tastatur-Buzzer wirken immer (ohne Freigabe ignoriert sie der Server still)
+    // Keyboard buzzers always work (without an open buzzer the server ignores them silently)
     const team = buzzerKeyTeam(key);
     if (team && !e.repeat) buzz(team, 'key');
     return;
@@ -441,7 +441,7 @@ window.addEventListener('keydown', (e) => {
   shortcut.run();
 });
 
-// Leertaste darf nie zusätzlich einen fokussierten Knopf auslösen
+// Space must never also trigger a focused button
 window.addEventListener('keyup', (e) => {
   if (e.key === ' ' && !(e.target instanceof Element && e.target.closest('input, textarea'))) e.preventDefault();
 });
@@ -450,14 +450,14 @@ document.addEventListener('click', (e) => {
   if (button) button.blur();
 });
 
-// ================================================================ Ablauf
+// ================================================================ Running order
 
 function renderChapters(v) {
   const items = v.chapters.map((c, i) => {
-    let status = 'offen';
-    if (c.active) status = 'läuft';
-    else if (c.done) status = 'gespielt';
-    else if (!c.playable) status = 'noch nicht gebaut';
+    let status = 'open';
+    if (c.active) status = 'running';
+    else if (c.done) status = 'played';
+    else if (!c.playable) status = 'not built yet';
 
     let action = null;
     if (v.phase === 'lobby' && c.playable) {
@@ -466,11 +466,11 @@ function renderChapters(v) {
         {
           class: 'btn btn-small',
           onClick() {
-            if (c.done && !confirm(`${c.name} wurde schon gespielt. Nochmal starten?`)) return;
+            if (c.done && !confirm(`${c.name} has already been played. Start it again?`)) return;
             send('core', 'startFormat', { id: c.id });
           },
         },
-        c.done ? 'Nochmal' : 'Starten',
+        c.done ? 'Again' : 'Start',
       );
     }
 
@@ -487,16 +487,16 @@ function renderChapters(v) {
   chapterList.replaceChildren(...items);
 }
 
-// ================================================================ Aktionen
+// ================================================================ Actions
 
 function undo() {
-  if (!view?.undo) return toast('Nichts zum Rückgängigmachen.');
+  if (!view?.undo) return toast('Nothing to undo.');
   send('core', 'undo');
 }
 
 function newGame() {
   const ok = confirm(
-    'Wirklich ein NEUES SPIEL starten?\n\nAlle Punkte und der Fortschritt werden zurückgesetzt. Die Teamnamen bleiben. Der alte Stand wird als Sicherung im Ordner data/ abgelegt.',
+    'Really start a NEW GAME?\n\nAll points and the progress are reset. The team names stay. The old state is kept as a backup in the folder data/.',
   );
   if (ok) send('core', 'newGame');
 }

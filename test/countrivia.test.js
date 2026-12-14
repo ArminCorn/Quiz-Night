@@ -1,4 +1,4 @@
-// Tests für das Format „Länderraten“ mit der echten Registry.
+// Tests for the game "Countrivia" with the real registry.
 import assert from 'node:assert/strict';
 import { join } from 'node:path';
 import { test } from 'node:test';
@@ -7,34 +7,34 @@ import { ActionError, createEngine, createInitialState } from '../server/engine.
 import { loadRegistry } from '../server/registry.js';
 
 const formatsDir = join(fileURLToPath(new URL('..', import.meta.url)), 'formats');
-const registry = await loadRegistry({ formatsDir, formatOrder: ['kategorien', 'quiz', 'laender'] });
-const engine = createEngine(registry, { globalpunkte: { sieger: 10 } });
+const registry = await loadRegistry({ formatsDir, formatOrder: ['last-one-talking', 'quiz', 'countrivia'] });
+const engine = createEngine(registry, { globalPoints: { winner: 10 } });
 
 function start() {
-  let s = createInitialState({ teams: { A: 'Rot', B: 'Blau' } });
+  let s = createInitialState({ teams: { A: 'Red', B: 'Blue' } });
   const run = (scope, name, payload) => {
     const r = engine.dispatch(s, { scope, name, payload });
     s = r.state;
     return r;
   };
-  run('core', 'startFormat', { id: 'laender' });
-  run('core', 'next'); // Intro → Spiel
+  run('core', 'startFormat', { id: 'countrivia' });
+  run('core', 'next'); // intro → game
   return { run, get: () => s, screen: () => engine.view(s, 'screen'), host: () => engine.view(s, 'host') };
 }
 const buzz = (run, team) => run('core', 'buzz', { team, source: 'key' });
 
-test('Registry: Länderraten ist spielbar, Platzhalter werden übersprungen und gemeldet', () => {
-  assert.equal(registry.get('laender').playable, true);
+test('Registry: Countrivia is playable, placeholders are skipped and reported', () => {
+  assert.equal(registry.get('countrivia').playable, true);
   const { get, host } = start();
   assert.equal(get().formatState.countries.length, 3);
   assert.equal(host().format.warnings.length, 7);
-  assert.deepEqual(host().format.warnings[0].problems, ['Land fehlt', 'Tipp fehlt', 'ISO-Code fehlt', 'Kontinent muss einer von Europa, Asien, Afrika, Nordamerika, Südamerika, Ozeanien sein', 'Farben fehlen oder sind keine #RRGGBB-Werte', 'Flaggen-Datei fehlt', 'Umriss-Datei fehlt']);
-  assert.equal(host().format.beispiel, true);
+  assert.deepEqual(host().format.warnings[0].problems, ['country missing', 'hint missing', 'ISO code missing', 'continent must be one of Europe, Asia, Africa, North America, South America, Oceania', 'colors missing or not #RRGGBB values', 'flag file missing', 'outline file missing']);
+  assert.equal(host().format.example, true);
 });
 
-test('Treffer in Etappe 1: 100 Punkte, Auflösung, Sounds', () => {
+test('Hit on clue 1: 100 points, reveal, sounds', () => {
   const { run, get, screen } = start();
-  run('core', 'next'); // Etappe 1
+  run('core', 'next'); // clue 1
   assert.deepEqual(get().buzzer.open, { A: true, B: true });
   let r = buzz(run, 'B');
   assert.deepEqual(r.effects, [{ sound: 'buzz' }, { buzz: 'B' }]);
@@ -45,22 +45,22 @@ test('Treffer in Etappe 1: 100 Punkte, Auflösung, Sounds', () => {
   assert.deepEqual(get().formatPoints, { A: 0, B: 100 });
   assert.deepEqual(screen().format.result, { team: 'B', stage: 1, points: 100 });
   assert.equal(screen().format.name, 'Japan');
-  assert.ok(screen().format.flagge.startsWith('<svg'));
+  assert.ok(screen().format.flag.startsWith('<svg'));
 });
 
-test('Falsch kostet nichts, sperrt das Team für die Etappe; Treffer in Etappe 4 = 40', () => {
+test('Wrong costs nothing and locks the team for the clue; hit on clue 4 = 40', () => {
   const { run, get } = start();
-  run('core', 'next'); // Etappe 1
+  run('core', 'next'); // clue 1
   buzz(run, 'A');
   const r = run('format', 'wrong');
   assert.deepEqual(r.effects, [{ sound: 'wrong' }]);
   assert.deepEqual(get().formatPoints, { A: 0, B: 0 });
-  assert.deepEqual(get().buzzer.open, { A: false, B: true }, 'nur noch B darf');
-  assert.equal(buzz(run, 'A').changed, false, 'A darf in dieser Etappe nicht nochmal');
+  assert.deepEqual(get().buzzer.open, { A: false, B: true }, 'only B may buzz now');
+  assert.equal(buzz(run, 'A').changed, false, 'A may not buzz again on this clue');
   buzz(run, 'B');
   run('format', 'wrong');
-  assert.deepEqual(get().buzzer.open, { A: false, B: false }, 'beide haben es versucht');
-  run('core', 'next'); // Etappe 2: beide wieder frei
+  assert.deepEqual(get().buzzer.open, { A: false, B: false }, 'both have tried');
+  run('core', 'next'); // clue 2: both open again
   assert.deepEqual(get().buzzer.open, { A: true, B: true });
   run('core', 'next'); // 3
   run('core', 'next'); // 4
@@ -72,21 +72,21 @@ test('Falsch kostet nichts, sperrt das Team für die Etappe; Treffer in Etappe 4
   assert.deepEqual(get().formatState.result, { team: 'A', stage: 4, points: 40 });
 });
 
-test('Punkte je Etappe 100/75/55/40', () => {
+test('Points per clue 100/75/55/40', () => {
   for (const [stage, points] of [[1, 100], [2, 75], [3, 55], [4, 40]]) {
     const { run, get } = start();
     for (let i = 0; i < stage; i++) run('core', 'next');
     buzz(run, 'A');
     run('format', 'correct');
-    assert.equal(get().formatPoints.A, points, `Etappe ${stage}`);
+    assert.equal(get().formatPoints.A, points, `clue ${stage}`);
   }
 });
 
-test('Kein Treffer: nach Etappe 4 löst die Leertaste mit 0 Punkten auf', () => {
+test('No hit: after clue 4, Space reveals with 0 points', () => {
   const { run, get, screen } = start();
   for (let i = 0; i < 4; i++) run('core', 'next');
-  assert.equal(screen().format.name, null, 'Name vor der Auflösung nicht auf dem Beamer');
-  assert.equal(screen().format.flagge, null, 'Flagge vor der Auflösung nicht auf dem Beamer');
+  assert.equal(screen().format.name, null, 'name not on the screen before the reveal');
+  assert.equal(screen().format.flag, null, 'flag not on the screen before the reveal');
   const r = run('core', 'next');
   assert.deepEqual(r.effects, [{ sound: 'reveal' }]);
   assert.equal(get().formatState.phase, 'resolved');
@@ -95,33 +95,33 @@ test('Kein Treffer: nach Etappe 4 löst die Leertaste mit 0 Punkten auf', () => 
   assert.equal(screen().format.name, 'Japan');
 });
 
-test('Beamer sieht Etappen erst nach dem Aufdecken', () => {
+test('The screen only sees clues after they are revealed', () => {
   const { run, screen, host } = start();
   assert.deepEqual(screen().format.stages, [null, null, null, null]);
-  assert.ok(host().format.stages.every(Boolean), 'Gamemaster sieht alle Etappen');
+  assert.ok(host().format.stages.every(Boolean), 'host sees all clues');
   run('core', 'next');
   run('core', 'next');
   const st = screen().format.stages;
-  assert.ok(st[0].farben && st[1].kontinent && st[2] === null && st[3] === null);
-  assert.equal(screen().format.umriss, null);
+  assert.ok(st[0].colors && st[1].continent && st[2] === null && st[3] === null);
+  assert.equal(screen().format.outline, null);
   assert.equal(screen().format.iso, undefined);
 });
 
-test('Leertaste während einer Antwort ist gesperrt; Rückgängig nimmt den Buzz zurück', () => {
+test('Space is blocked while a team is answering', () => {
   const { run } = start();
   run('core', 'next');
   buzz(run, 'A');
   assert.throws(() => run('core', 'next'), ActionError);
 });
 
-test('Formatende: Formatsieger und Globalpunkte (Sieger und Gleichstand)', () => {
-  // Sieger: A trifft zweimal, B einmal
+test('End of game: game winner and global points (winner and tie)', () => {
+  // Winner: A hits twice, B once
   let t = start();
   for (const team of ['A', 'B', 'A']) {
     t.run('core', 'next');
     buzz(t.run, team);
     t.run('format', 'correct');
-    t.run('core', 'next'); // weiter / Formatende nach dem letzten Land
+    t.run('core', 'next'); // next country / end of game after the last one
   }
   assert.equal(t.get().phase, 'summary');
   assert.equal(t.get().summary.step, 'result');
@@ -129,7 +129,7 @@ test('Formatende: Formatsieger und Globalpunkte (Sieger und Gleichstand)', () =>
   assert.equal(t.get().summary.winner, 'A');
   assert.deepEqual(t.get().summary.add, { A: 10, B: 0 });
 
-  // Gleichstand: A und B je einmal in Etappe 1, drittes Land ohne Treffer
+  // Tie: A and B once each on clue 1, third country without a hit
   t = start();
   for (const team of ['A', 'B', null]) {
     t.run('core', 'next');
@@ -142,5 +142,5 @@ test('Formatende: Formatsieger und Globalpunkte (Sieger und Gleichstand)', () =>
     t.run('core', 'next');
   }
   assert.equal(t.get().summary.winner, null);
-  assert.deepEqual(t.get().summary.add, { A: 10, B: 10 }, 'Gleichstand: beide bekommen die Globalpunkte');
+  assert.deepEqual(t.get().summary.add, { A: 10, B: 10 }, 'tie: both teams get the global points');
 });

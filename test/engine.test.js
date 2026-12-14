@@ -1,4 +1,4 @@
-// Tests für die Kern-Engine mit einem minimalen Test-Format.
+// Tests for the core engine with a minimal test game.
 import assert from 'node:assert/strict';
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -7,7 +7,7 @@ import { test } from 'node:test';
 import { ActionError, createEngine, createInitialState, formatAward } from '../server/engine.js';
 import { createStore } from '../server/store.js';
 
-// Ein Mini-Format: "tap" vergibt einen Punkt, "next" zählt hoch und endet nach 2 Schritten.
+// A mini game: "tap" gives a point, "next" counts up and ends after 2 steps.
 const tapFormat = {
   init: (content) => ({ steps: 0, max: content?.max ?? 2 }),
   actions: {
@@ -18,7 +18,7 @@ const tapFormat = {
     },
     tap(fs, { team }, api) {
       api.addPoints(team, 1);
-      api.label(`Punkt für ${api.teams[team]}`);
+      api.label(`Point for ${api.teams[team]}`);
     },
   },
 };
@@ -26,7 +26,7 @@ const tapFormat = {
 function fakeRegistry() {
   const order = [
     { id: 'tap', name: 'Tap', color: '#D8C12F', playable: true },
-    { id: 'soon', name: 'Bald', color: '#3DB2BE', playable: false },
+    { id: 'soon', name: 'Soon', color: '#3DB2BE', playable: false },
   ];
   return {
     order,
@@ -36,9 +36,9 @@ function fakeRegistry() {
   };
 }
 
-const config = { teams: { A: 'Rot', B: 'Blau' } };
+const config = { teams: { A: 'Red', B: 'Blue' } };
 
-test('kompletter Ablauf: Übersicht → Intro → Format → Zwischenstand → Übersicht', () => {
+test('Complete flow: overview → intro → game → standings → overview', () => {
   const engine = createEngine(fakeRegistry());
   let s = createInitialState(config);
   const run = (scope, name, payload) => {
@@ -63,37 +63,37 @@ test('kompletter Ablauf: Übersicht → Intro → Format → Zwischenstand → �
 
   run('core', 'next'); // step 1
   run('core', 'next'); // step 2
-  r = run('core', 'next'); // Format endet von selbst
+  r = run('core', 'next'); // game ends by itself
   assert.equal(s.phase, 'summary');
   assert.deepEqual(s.summary, {
     formatId: 'tap',
     formatPoints: { A: 2, B: 1 },
     winner: 'A',
     before: { A: 0, B: 0 },
-    add: { A: 10, B: 0 }, // Sieger bekommt die Globalpunkte (Standard 10)
+    add: { A: 10, B: 0 }, // winner gets the global points (default 10)
     step: 'result',
     applied: false,
   });
   assert.deepEqual(s.done, ['tap']);
 
-  run('core', 'next'); // Formatsieger-Screen → Zwischenstand
+  run('core', 'next'); // game winner screen → standings
   assert.equal(s.summary.step, 'standings');
   assert.deepEqual(s.totalPoints, { A: 0, B: 0 });
 
-  r = run('core', 'next'); // übernehmen
+  r = run('core', 'next'); // add
   assert.equal(s.summary.applied, true);
   assert.deepEqual(s.totalPoints, { A: 10, B: 0 });
   assert.deepEqual(r.effects, [{ sound: 'scoreUpdate' }]);
 
-  run('core', 'next'); // zur Übersicht
+  run('core', 'next'); // back to the overview
   assert.equal(s.phase, 'lobby');
   assert.equal(s.current, null);
 
-  // Kein spielbares Format mehr übrig
+  // No playable game left
   assert.throws(() => run('core', 'next'), ActionError);
 });
 
-test('ungültige Aktionen werfen ActionError und ändern nichts', () => {
+test('Invalid actions throw ActionError and change nothing', () => {
   const engine = createEngine(fakeRegistry());
   const s = createInitialState(config);
   assert.throws(() => engine.dispatch(s, { scope: 'format', name: 'tap', payload: { team: 'A' } }), ActionError);
@@ -104,17 +104,17 @@ test('ungültige Aktionen werfen ActionError und ändern nichts', () => {
   assert.deepEqual(s, createInitialState(config));
 });
 
-test('Korrekturen und Teamnamen', () => {
+test('Corrections and team names', () => {
   const engine = createEngine(fakeRegistry());
   let s = createInitialState(config);
   s = engine.dispatch(s, { scope: 'core', name: 'adjustPoints', payload: { scope: 'total', team: 'B', delta: 3 } }).state;
   assert.equal(s.totalPoints.B, 3);
-  s = engine.dispatch(s, { scope: 'core', name: 'setTeams', payload: { A: '  Füchse ', B: 'Eulen' } }).state;
-  assert.deepEqual(s.teams, { A: 'Füchse', B: 'Eulen' });
+  s = engine.dispatch(s, { scope: 'core', name: 'setTeams', payload: { A: '  Foxes ', B: 'Owls' } }).state;
+  assert.deepEqual(s.teams, { A: 'Foxes', B: 'Owls' });
   assert.throws(() => engine.dispatch(s, { scope: 'core', name: 'setTeams', payload: { A: '   ' } }), ActionError);
 });
 
-test('Ansicht: Kapitel, aktuelles Format, nächstes Format', () => {
+test('View: chapters, current game, next game', () => {
   const engine = createEngine(fakeRegistry());
   let s = createInitialState(config);
   let v = engine.view(s, 'screen');
@@ -128,7 +128,7 @@ test('Ansicht: Kapitel, aktuelles Format, nächstes Format', () => {
   assert.equal(v.chapters[0].active, true);
 });
 
-test('Store: speichert, stellt nach Neustart wieder her, Rückgängig auch nach Neustart', () => {
+test('Store: saves, restores after a restart, undo also after a restart', () => {
   const dir = mkdtempSync(join(tmpdir(), 'quiz-'));
   try {
     const engine = createEngine(fakeRegistry());
@@ -137,7 +137,7 @@ test('Store: speichert, stellt nach Neustart wieder her, Rückgängig auch nach 
     store.dispatch({ scope: 'core', name: 'next' });
     store.dispatch({ scope: 'core', name: 'next' });
     store.dispatch({ scope: 'format', name: 'tap', payload: { team: 'B' } });
-    assert.equal(store.undoInfo().label, 'Punkt für Blau');
+    assert.equal(store.undoInfo().label, 'Point for Blue');
 
     // "Neustart"
     store = createStore({ dataDir: dir, engine, config });
@@ -149,15 +149,15 @@ test('Store: speichert, stellt nach Neustart wieder her, Rückgängig auch nach 
     assert.equal(r.animate, false);
     assert.deepEqual(store.state.formatPoints, { A: 0, B: 0 });
 
-    // Wirkungslose Aktion landet nicht im Verlauf
+    // A no-op action does not end up in the history
     const count = store.undoInfo().count;
-    store.dispatch({ scope: 'core', name: 'setTeams', payload: { A: 'Rot' } });
+    store.dispatch({ scope: 'core', name: 'setTeams', payload: { A: 'Red' } });
     assert.equal(store.undoInfo().count, count);
 
-    store.dispatch({ scope: 'core', name: 'setTeams', payload: { A: 'Grün' } });
+    store.dispatch({ scope: 'core', name: 'setTeams', payload: { A: 'Green' } });
     store.dispatch({ scope: 'core', name: 'newGame' });
     assert.equal(store.state.phase, 'lobby');
-    assert.equal(store.state.teams.A, 'Grün', 'Teamnamen bleiben bei Neues Spiel');
+    assert.equal(store.state.teams.A, 'Green', 'team names stay on New game');
     assert.equal(store.undoInfo(), null);
     assert.throws(() => store.dispatch({ scope: 'core', name: 'undo' }), ActionError);
   } finally {
@@ -165,22 +165,22 @@ test('Store: speichert, stellt nach Neustart wieder her, Rückgängig auch nach 
   }
 });
 
-test('Store: defekte Datei führt zu neuem Spiel statt Absturz', async () => {
+test('Store: broken file leads to a new game instead of a crash', async () => {
   const dir = mkdtempSync(join(tmpdir(), 'quiz-'));
   try {
     const { writeFileSync, readdirSync } = await import('node:fs');
     writeFileSync(join(dir, 'state.json'), '{ kaputt');
     const store = createStore({ dataDir: dir, engine: createEngine(fakeRegistry()), config });
     assert.equal(store.state.phase, 'lobby');
-    assert.ok(readdirSync(dir).some((f) => f.startsWith('state.defekt-')));
+    assert.ok(readdirSync(dir).some((f) => f.startsWith('state.unusable-')));
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
 });
 
-test('Eingabe-Helfer für Eingabemasken: cleanText und cleanInt', () => {
+test('Input helpers for input forms: cleanText and cleanInt', () => {
   const engine = createEngine(fakeRegistry());
-  // über api in einer Format-Aktion erreichbar
+  // reachable via api in a game action
   const probe = {
     init: () => ({ items: [] }),
     actions: {
@@ -210,20 +210,36 @@ test('Eingabe-Helfer für Eingabemasken: cleanText und cleanInt', () => {
   assert.ok(engine);
 });
 
-test('Globalpunkte: Sieger bekommt den Wert, Verlierer 0, Gleichstand beide, pro Format abweichend', () => {
-  const cfg = { sieger: 7, formate: { laender: 12 } };
-  assert.deepEqual(formatAward('kategorien', { A: 3, B: 2 }, cfg), { winner: 'A', add: { A: 7, B: 0 } });
-  assert.deepEqual(formatAward('kategorien', { A: 0, B: 5 }, cfg), { winner: 'B', add: { A: 0, B: 7 } });
-  assert.deepEqual(formatAward('kategorien', { A: 4, B: 4 }, cfg), { winner: null, add: { A: 7, B: 7 } });
-  assert.deepEqual(formatAward('laender', { A: 155, B: 100 }, cfg), { winner: 'A', add: { A: 12, B: 0 } });
-  assert.deepEqual(formatAward('x', { A: 1, B: 0 }, {}), { winner: 'A', add: { A: 10, B: 0 } }, 'Standard 10');
+test('Global points: winner gets the value, loser 0, both on a tie, per-game overrides', () => {
+  const cfg = { winner: 7, games: { countrivia: 12 } };
+  assert.deepEqual(formatAward('last-one-talking', { A: 3, B: 2 }, cfg), { winner: 'A', add: { A: 7, B: 0 } });
+  assert.deepEqual(formatAward('last-one-talking', { A: 0, B: 5 }, cfg), { winner: 'B', add: { A: 0, B: 7 } });
+  assert.deepEqual(formatAward('last-one-talking', { A: 4, B: 4 }, cfg), { winner: null, add: { A: 7, B: 7 } });
+  assert.deepEqual(formatAward('countrivia', { A: 155, B: 100 }, cfg), { winner: 'A', add: { A: 12, B: 0 } });
+  assert.deepEqual(formatAward('x', { A: 1, B: 0 }, {}), { winner: 'A', add: { A: 10, B: 0 } }, 'default 10');
 
-  // über die Engine mit Konfiguration
-  const engine = createEngine(fakeRegistry(), { globalpunkte: { sieger: 5 } });
+  // via the engine with configuration
+  const engine = createEngine(fakeRegistry(), { globalPoints: { winner: 5 } });
   let s = createInitialState(config);
   for (const [scope, name, payload] of [['core', 'next'], ['core', 'next'], ['format', 'tap', { team: 'B' }], ['format', 'tap', { team: 'A' }], ['core', 'endFormat']]) {
     s = engine.dispatch(s, { scope, name, payload }).state;
   }
   assert.equal(s.summary.winner, null);
   assert.deepEqual(s.summary.add, { A: 5, B: 5 });
+});
+
+test('Store: a state from an older version is backed up and a new game starts', async () => {
+  const dir = mkdtempSync(join(tmpdir(), 'quiz-'));
+  try {
+    const { writeFileSync, readdirSync } = await import('node:fs');
+    const old = { state: { ...createInitialState(config), version: 1, phase: 'play', current: 'an-old-game-id' }, history: [] };
+    writeFileSync(join(dir, 'state.json'), JSON.stringify(old));
+    const store = createStore({ dataDir: dir, engine: createEngine(fakeRegistry()), config });
+    assert.equal(store.restored, false);
+    assert.equal(store.state.phase, 'lobby');
+    assert.equal(store.state.version, 2);
+    assert.ok(readdirSync(dir).some((f) => f.startsWith('state.unusable-')));
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
 });

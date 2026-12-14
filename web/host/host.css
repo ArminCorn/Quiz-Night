@@ -1,4 +1,4 @@
-/* Gamemaster-Ansicht – funktional, gut lesbar, gleiche Farbwelt wie der Beamer */
+/* Host view – functional, easy to read, same colors as the TV */
 
 body.host {
   font-size: 15px;
@@ -18,7 +18,7 @@ kbd {
   border: 1px solid var(--paper-faint);
   border-bottom-width: 2px;
   border-radius: 4px;
-  /* Archivo statt Space Mono: dort sieht „Z“ fast wie „2“ aus */
+  /* Archivo instead of Space Mono: there "Z" looks almost like "2" */
   font: 800 12px/1.4 var(--font-display);
   font-stretch: 112%;
   text-align: center;
@@ -28,7 +28,7 @@ kbd {
   background: rgba(244, 241, 234, 0.04);
 }
 
-/* ------------------------------------------------ Kopfzeile */
+/* ------------------------------------------------ Header */
 
 .host-header {
   position: sticky;
@@ -126,7 +126,7 @@ body.is-offline .host-main {
   font-size: 14px;
 }
 
-/* ------------------------------------------------ Knöpfe */
+/* ------------------------------------------------ Buttons */
 
 .btn {
   display: inline-flex;
@@ -195,7 +195,7 @@ body.is-offline .host-main {
   font-size: 20px;
 }
 
-/* ------------------------------------------------ Nächster Schritt */
+/* ------------------------------------------------ Next step */
 
 .panel-next {
   border-color: rgba(244, 241, 234, 0.28);
@@ -222,7 +222,7 @@ body.is-offline .host-main {
   font-size: 14px;
 }
 
-/* ------------------------------------------------ Phasen */
+/* ------------------------------------------------ Phases */
 
 .team-form {
   display: grid;
@@ -289,7 +289,7 @@ body.is-offline .host-main {
   font-size: 20px;
 }
 
-/* ------------------------------------------------ Punkte */
+/* ------------------------------------------------ Points */
 
 .pt-grid {
   display: grid;
@@ -328,7 +328,7 @@ body.is-offline .host-main {
   text-align: center;
 }
 
-/* ------------------------------------------------ Rechte Spalte */
+/* ------------------------------------------------ Right column */
 
 .preview-box {
   aspect-ratio: 16 / 9;
@@ -409,7 +409,7 @@ body.is-offline .host-main {
   opacity: 0.5;
 }
 
-/* ------------------------------------------------ Hinweise */
+/* ------------------------------------------------ Toasts */
 
 .toasts {
   position: fixed;
@@ -443,7 +443,7 @@ body.is-offline .host-main {
   }
 }
 
-/* ------------------------------------------------ Eingabemasken (web/core/forms.js) */
+/* ------------------------------------------------ Input forms (web/core/forms.js) */
 
 .form-field {
   display: flex;
@@ -504,7 +504,7 @@ body.is-offline .host-main {
   margin-top: 6px;
 }
 
-/* ------------------------------------------------ Buzzer-Testscreen */
+/* ------------------------------------------------ Buzzer test screen */
 
 .buzzer-panel {
   position: fixed;

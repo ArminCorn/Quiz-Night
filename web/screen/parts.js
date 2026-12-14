@@ -1,7 +1,7 @@
-// Feste Bausteine der Beamer-Ansicht: Kapitelleiste, Bauchbinde, Punkteanzeige.
+// Fixed building blocks of the TV view: chapter bar, lower third, score bug.
 import { formatNumber, h, replay, setText } from '../core/dom.js';
 
-/** Kapitelleiste oben: alle Formate, klein und zurückgenommen. */
+/** Chapter bar at the top: all games, small and subdued. */
 export function createChapters() {
   const el = h('div', { class: 'chapters', 'aria-hidden': 'true' });
   const items = new Map();
@@ -35,7 +35,7 @@ export function createChapters() {
   };
 }
 
-/** Bauchbinde unten links: Formatname + Zusatz (z. B. „Runde 3“). */
+/** Lower third bottom left: game name + extra text (e.g. "Round 3"). */
 export function createLowerThird() {
   const name = h('span', { class: 'lt-name display' });
   const sub = h('span', { class: 'lt-sub label' });
@@ -57,7 +57,7 @@ export function createLowerThird() {
   };
 }
 
-/** Formatpunkte unten rechts: „TEAM A 2 : 1 TEAM B“ */
+/** Game points bottom right: "TEAM A 2 : 1 TEAM B" */
 export function createScorebug() {
   const nameA = h('span', { class: 'sb-name' });
   const nameB = h('span', { class: 'sb-name' });

@@ -1,13 +1,13 @@
-// Kategorien – Zustandslogik (läuft auf dem Server)
+// Last One Talking – game logic (runs on the server)
 //
-// Ablauf: Kategorie aufdecken → Teams nennen abwechselnd Begriffe (mündlich,
-// kein Timer) → Gamemaster wählt das Gewinnerteam → nächste Kategorie.
+// Flow: reveal a category → teams take turns naming things (out loud, no
+// timer) → the host picks the winning team → next category.
 //
-// Zustand:
-//   items   – [{ title, note }] aus content.json, feste Reihenfolge
-//   index   – aktuelle Kategorie (-1 = noch keine aufgedeckt)
-//   stage   – 'idle' (vor der ersten) | 'show' (Runde läuft) | 'won' (Runde entschieden)
-//   winner  – 'A' | 'B' | null (null = ohne Punkt übersprungen)
+// State:
+//   items   – [{ title, note }] from content.json, fixed order
+//   index   – current category (-1 = none revealed yet)
+//   stage   – 'idle' (before the first) | 'show' (round running) | 'won' (round decided)
+//   winner  – 'A' | 'B' | null (null = skipped without a point)
 //   results – [{ round, title, winner }]
 
 export default {
@@ -17,18 +17,18 @@ export default {
       .map((entry) =>
         typeof entry === 'string'
           ? { title: entry.trim(), note: null }
-          : { title: String(entry?.title ?? '').trim(), note: entry?.note ? String(entry.note) : null },
+          : { title: String(entry?.title ?? '').trim(), note: entry?.hostNote ? String(entry.hostNote) : null },
       )
       .filter((item) => item.title);
-    if (items.length === 0) api.fail('Keine Kategorien gefunden – bitte formats/kategorien/content.json füllen.');
+    if (items.length === 0) api.fail('No categories found – please fill in formats/last-one-talking/content.json.');
     return { items, index: -1, stage: 'idle', winner: null, results: [] };
   },
 
   actions: {
-    // Leertaste: nächste Kategorie aufdecken – oder Format beenden, wenn keine mehr übrig ist.
+    // Space: reveal the next category – or end the game when none are left.
     next(fs, payload, api) {
       if (fs.stage === 'show') {
-        api.fail('Erst die Runde entscheiden: 1 oder 2 – oder „Ohne Punkt weiter“.');
+        api.fail('Decide the round first: 1 or 2 – or "Next without a point".');
       }
       if (fs.index + 1 >= fs.items.length) {
         api.endFormat();
@@ -38,32 +38,32 @@ export default {
       fs.stage = 'show';
       fs.winner = null;
       api.sound('reveal');
-      api.label(`Kategorie ${fs.index + 1} aufgedeckt`);
+      api.label(`Category ${fs.index + 1} revealed`);
     },
 
-    // Taste 1 / 2: Team holt den Rundenpunkt.
+    // Key 1 / 2: team wins the round point.
     roundWin(fs, { team }, api) {
-      if (fs.stage !== 'show') api.fail('Gerade läuft keine Runde – erst eine Kategorie aufdecken.');
-      if (team !== 'A' && team !== 'B') api.fail('Unbekanntes Team.');
+      if (fs.stage !== 'show') api.fail('No round is running – reveal a category first.');
+      if (team !== 'A' && team !== 'B') api.fail('Unknown team.');
       fs.stage = 'won';
       fs.winner = team;
       fs.results.push({ round: fs.index + 1, title: fs.items[fs.index].title, winner: team });
       api.addPoints(team, 1);
       api.sound('roundEnd');
-      api.label(`Punkt für ${api.teams[team]}`);
+      api.label(`Point for ${api.teams[team]}`);
     },
 
-    // Kategorie ohne Punkt abschließen (z. B. wenn sie nicht funktioniert).
+    // Close the category without a point (e.g. if it doesn't work).
     skip(fs, payload, api) {
-      if (fs.stage !== 'show') api.fail('Gerade läuft keine Runde.');
+      if (fs.stage !== 'show') api.fail('No round is running.');
       fs.stage = 'won';
       fs.winner = null;
       fs.results.push({ round: fs.index + 1, title: fs.items[fs.index].title, winner: null });
-      api.label(`Kategorie ${fs.index + 1} ohne Punkt`);
+      api.label(`Category ${fs.index + 1} without a point`);
     },
   },
 
-  // Der Beamer bekommt nur die aktuelle Kategorie – die nächste bleibt geheim.
+  // The screen only gets the current category – the next one stays secret.
   view(fs, role) {
     const current = fs.items[fs.index] ?? null;
     const base = {

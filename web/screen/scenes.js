@@ -1,8 +1,8 @@
-// Szenen der Beamer-Ansicht. Jede Szene: { el, update(view, info), destroy() }
+// Scenes of the TV view. Each scene: { el, update(view, info), destroy() }
 // info = { animate, entering, prev }
-//   animate  – Änderung kam live durch eine Aktion (nicht durch Neuladen/Rückgängig)
-//   entering – Szene wurde gerade neu aufgebaut
-//   prev     – vorherige Ansicht (oder null)
+//   animate  – the change came live from an action (not from a reload/undo)
+//   entering – the scene was just built
+//   prev     – previous view (or null)
 import { fitText, formatNumber, h, setText } from '../core/dom.js';
 import { formatClient } from '../core/formats.js';
 import { createLowerThird, createScorebug } from './parts.js';
@@ -36,7 +36,7 @@ export function createScene(view, ctx) {
 const testbars = () =>
   h('div', { class: 'testbars', 'aria-hidden': 'true' }, Array.from({ length: 7 }, () => h('span')));
 
-// ------------------------------------------------------------ Übersicht
+// ------------------------------------------------------------ Overview
 
 function createLobbyScene(ctx) {
   const kicker = h('div', { class: 'lobby-kicker label' });
@@ -77,19 +77,19 @@ function createLobbyScene(ctx) {
     el,
     update(view) {
       const played = view.chapters.some((c) => c.done);
-      setText(kicker, played ? 'Gesamtstand' : 'Die Teams');
+      setText(kicker, played ? 'Standings' : 'The teams');
       setText(nameA, view.teams.A);
       setText(nameB, view.teams.B);
       setText(totalA, formatNumber(view.totalPoints.A));
       setText(totalB, formatNumber(view.totalPoints.B));
       if (view.next) {
-        setText(nextName, `Als Nächstes · ${view.next.name}`);
+        setText(nextName, `Up next · ${view.next.name}`);
         nextSwatch.style.background = view.next.color;
         next.hidden = false;
       } else {
-        // Nur zeigen, wenn wirklich jedes Format der Kapitelleiste gespielt ist
+        // Only show when really every game of the chapter bar has been played
         next.hidden = !view.chapters.every((c) => c.done);
-        setText(nextName, 'Alle Formate gespielt');
+        setText(nextName, 'All games played');
         nextSwatch.style.background = 'var(--red)';
       }
     },
@@ -108,7 +108,7 @@ function createIntroScene() {
     el,
     update(view, { entering, animate }) {
       el.style.setProperty('--fc', view.current.color);
-      setText(kicker, `Format ${view.current.number} von ${view.current.count}`);
+      setText(kicker, `Game ${view.current.number} of ${view.current.count}`);
       if (name.textContent !== view.current.name) {
         setText(name, view.current.name);
         const fit = () => fitText(name, { max: 210, min: 80, maxHeight: 420 });
@@ -120,7 +120,7 @@ function createIntroScene() {
   };
 }
 
-// ------------------------------------------------------------ Format läuft
+// ------------------------------------------------------------ Game running
 
 function createPlayScene(view, ctx) {
   const client = formatClient(view.current.id);
@@ -131,7 +131,7 @@ function createPlayScene(view, ctx) {
   el.style.setProperty('--fc', view.current.color);
 
   const inner = client?.mountScreen ? client.mountScreen(content, ctx) : null;
-  if (!inner) content.append(h('div', { class: 'play-missing label' }, `${view.current.name}: keine Beamer-Ansicht`));
+  if (!inner) content.append(h('div', { class: 'play-missing label' }, `${view.current.name}: no TV view`));
 
   return {
     el,

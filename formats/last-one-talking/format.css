@@ -1,8 +1,8 @@
-/* Kategorien – alle Klassen mit Präfix kat- */
+/* Last One Talking – all classes use the prefix lot- */
 
-/* ------------------------------------------------ Beamer */
+/* ------------------------------------------------ Screen */
 
-.kat-screen {
+.lot-screen {
   position: relative;
   width: 100%;
   height: 100%;
@@ -10,12 +10,12 @@
   align-items: center;
   justify-content: center;
 }
-.kat-waiting {
+.lot-waiting {
   font-size: 28px;
   letter-spacing: 0.3em;
   color: var(--paper-faint);
 }
-.kat-card {
+.lot-card {
   width: 100%;
   display: flex;
   flex-direction: column;
@@ -23,7 +23,7 @@
   gap: 40px;
   text-align: center;
 }
-.kat-kicker {
+.lot-kicker {
   display: flex;
   align-items: center;
   gap: 18px;
@@ -31,12 +31,12 @@
   letter-spacing: 0.32em;
   color: var(--fc);
 }
-.kat-kicker-bar {
+.lot-kicker-bar {
   width: 56px;
   height: 10px;
   background: var(--fc);
 }
-.kat-title {
+.lot-title {
   width: 100%;
   padding: 0.06em 0;
   font-size: 168px;
@@ -44,10 +44,10 @@
   text-align: center;
   transition: opacity 0.6s ease;
 }
-.kat-card.is-decided .kat-title {
+.lot-card.is-decided .lot-title {
   opacity: 0.42;
 }
-.kat-result {
+.lot-result {
   padding: 12px 24px 11px;
   background: var(--red);
   color: var(--paper);
@@ -55,25 +55,25 @@
   letter-spacing: 0.2em;
 }
 
-.kat-result.is-placeholder {
+.lot-result.is-placeholder {
   visibility: hidden;
 }
 
-.kat-kicker.is-revealing {
-  animation: kat-rise 0.5s var(--ease-out) both;
+.lot-kicker.is-revealing {
+  animation: lot-rise 0.5s var(--ease-out) both;
 }
-.kat-title.is-revealing {
-  animation: kat-wipe 0.8s 0.1s var(--ease-out) both;
+.lot-title.is-revealing {
+  animation: lot-wipe 0.8s 0.1s var(--ease-out) both;
 }
-.kat-result.is-appearing {
-  animation: kat-rise 0.5s var(--ease-out) both;
+.lot-result.is-appearing {
+  animation: lot-rise 0.5s var(--ease-out) both;
 }
-.kat-result.is-appearing.is-delayed {
+.lot-result.is-appearing.is-delayed {
   animation-delay: 2.8s;
 }
 
-/* Einblendung „Team X holt den Punkt“ – über die volle Bildbreite */
-.kat-banner {
+/* "Team X gets the point" banner – across the full width */
+.lot-banner {
   position: absolute;
   z-index: 5;
   left: -120px;
@@ -87,7 +87,7 @@
   background: var(--red);
   visibility: hidden;
 }
-.kat-banner-text {
+.lot-banner-text {
   display: block;
   width: 1760px;
   overflow: hidden;
@@ -97,21 +97,21 @@
   font-size: 96px;
   color: var(--paper);
 }
-.kat-banner.is-playing {
+.lot-banner.is-playing {
   visibility: visible;
-  animation: kat-banner 3.1s both;
+  animation: lot-banner 3.1s both;
 }
-.kat-banner.is-playing .kat-banner-text {
-  animation: kat-banner-text 3.1s both;
+.lot-banner.is-playing .lot-banner-text {
+  animation: lot-banner-text 3.1s both;
 }
 
-@keyframes kat-rise {
+@keyframes lot-rise {
   from {
     opacity: 0;
     transform: translateY(24px);
   }
 }
-@keyframes kat-wipe {
+@keyframes lot-wipe {
   from {
     clip-path: inset(-20% 100% -20% -20%);
     transform: translateX(-50px);
@@ -121,7 +121,7 @@
     transform: none;
   }
 }
-@keyframes kat-banner {
+@keyframes lot-banner {
   0% {
     clip-path: inset(0 100% 0 0);
     animation-timing-function: var(--ease-out);
@@ -137,7 +137,7 @@
     clip-path: inset(0 0 0 100%);
   }
 }
-@keyframes kat-banner-text {
+@keyframes lot-banner-text {
   0% {
     transform: translateX(-90px);
     animation-timing-function: var(--ease-out);
@@ -148,24 +148,24 @@
   }
 }
 
-/* ------------------------------------------------ Gamemaster */
+/* ------------------------------------------------ Host */
 
-.kat-h-block {
+.lot-h-block {
   padding: 14px 0;
   border-bottom: 1px solid var(--line);
 }
-.kat-h-block:last-child {
+.lot-h-block:last-child {
   border-bottom: 0;
 }
-.kat-h-now {
+.lot-h-now {
   padding-top: 0;
 }
-.kat-h-label {
+.lot-h-label {
   margin-bottom: 6px;
   font-size: 11px;
   color: var(--paper-dim);
 }
-.kat-h-current {
+.lot-h-current {
   font-family: var(--font-display);
   font-style: italic;
   font-weight: 900;
@@ -173,30 +173,30 @@
   font-size: 32px;
   line-height: 1.15;
 }
-.kat-h-current.is-empty,
-.kat-h-next.is-empty {
+.lot-h-current.is-empty,
+.lot-h-next.is-empty {
   font-family: var(--font-mono);
   font-style: normal;
   font-weight: 400;
   font-size: 15px;
   color: var(--paper-dim);
 }
-.kat-h-note {
+.lot-h-note {
   margin-top: 6px;
   padding: 6px 10px;
   background: rgba(216, 193, 47, 0.12);
   color: var(--paper);
   font-size: 14px;
 }
-.kat-h-status {
+.lot-h-status {
   margin-top: 10px;
   color: var(--paper-dim);
   font-size: 14px;
 }
-.kat-h-status.is-running {
+.lot-h-status.is-running {
   color: var(--tb-yellow);
 }
-.kat-h-buttons {
+.lot-h-buttons {
   display: grid;
   grid-template-columns: 1fr 1fr auto;
   gap: 12px;
@@ -204,41 +204,41 @@
   border-bottom: 1px solid var(--line);
 }
 @media (max-width: 700px) {
-  .kat-h-buttons {
+  .lot-h-buttons {
     grid-template-columns: 1fr;
   }
 }
-.kat-h-team {
+.lot-h-team {
   justify-content: space-between;
   padding: 18px 20px;
   font-size: 17px;
 }
-.kat-h-team:not(:disabled) {
+.lot-h-team:not(:disabled) {
   border-color: var(--paper-dim);
 }
-.kat-h-next {
+.lot-h-next {
   font-family: var(--font-display);
   font-weight: 800;
   font-stretch: 108%;
   font-size: 20px;
 }
-.kat-h-results {
+.lot-h-results {
   margin: 0;
   padding: 0;
   list-style: none;
   max-height: 220px;
   overflow: auto;
 }
-.kat-h-results li {
+.lot-h-results li {
   display: grid;
   grid-template-columns: 28px 1fr auto;
   gap: 10px;
   padding: 5px 0;
   font-size: 14px;
 }
-.kat-h-r-round {
+.lot-h-r-round {
   color: var(--paper-faint);
 }
-.kat-h-r-winner {
+.lot-h-r-winner {
   color: var(--paper-dim);
 }

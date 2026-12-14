@@ -1,5 +1,5 @@
-// Umrisse und Weltkarte aus Natural Earth (Paket world-atlas, gemeinfrei).
-// Wird nur von den Skripten benutzt, nie zur Laufzeit.
+// Outlines from Natural Earth (package world-atlas, public domain).
+// Only used by the scripts, never at runtime.
 import { createRequire } from 'node:module';
 import { readFileSync } from 'node:fs';
 import { geoArea, geoAzimuthalEqualArea, geoCentroid, geoDistance } from 'd3-geo';
@@ -14,7 +14,7 @@ function topology10m() {
   return cache10m;
 }
 
-/** Land-Geometrie (GeoJSON-Feature) nach ISO-Nummerncode, z. B. "392" für Japan. */
+/** Country geometry (GeoJSON feature) by ISO numeric code, e.g. "392" for Japan. */
 export function findCountry(numericCode) {
   const topo = topology10m();
   const geom = topo.objects.countries.geometries.find((g) => g.id === numericCode);
@@ -22,7 +22,7 @@ export function findCountry(numericCode) {
   return feature(topo, geom);
 }
 
-/** Alle Polygone eines Features als Liste von Polygon-Koordinaten. */
+/** All polygons of a feature as a list of polygon coordinates. */
 function polygonsOf(f) {
   const g = f.geometry;
   if (g.type === 'Polygon') return [g.coordinates];
@@ -30,7 +30,7 @@ function polygonsOf(f) {
   return [];
 }
 
-// Für Abstandsberechnungen: Stichprobe der Außenring-Punkte + Ausdehnung
+// For distance calculations: sample of the outer ring points + extent
 function describe(poly) {
   const ring = poly[0];
   const step = Math.max(1, Math.floor(ring.length / 80));
@@ -46,7 +46,7 @@ function describe(poly) {
   };
 }
 
-// Kleinstes Längengrad-Intervall, das alle Werte enthält (beachtet die Datumsgrenze)
+// Smallest longitude interval containing all values (respects the date line)
 function lonInterval(lons) {
   const sorted = [...lons].sort((a, b) => a - b);
   let bestGap = sorted[0] + 360 - sorted.at(-1);
@@ -61,7 +61,7 @@ function lonInterval(lons) {
   return { start, span: 360 - bestGap };
 }
 
-// Untergrenze für den Abstand zweier Polygone in km (schneller Vorfilter)
+// Lower bound for the distance between two polygons in km (fast pre-filter)
 function boxGapKm(a, b) {
   const latGap = Math.max(0, a.minLat - b.maxLat, b.minLat - a.maxLat);
   const d = (((b.lonRange.start - a.lonRange.start) % 360) + 360) % 360;
@@ -80,9 +80,9 @@ function distanceKm(a, b) {
 }
 
 /**
- * Kernterritorium: ausgehend vom größten Landesteil alle Teile, die höchstens
- * maxKm von einem bereits behaltenen Teil entfernt liegen (Inselketten bleiben,
- * weit entfernte Überseegebiete fallen weg).
+ * Core territory: starting from the largest part, all parts that are at most
+ * maxKm away from a part already kept (island chains stay, far-away overseas
+ * territories are dropped).
  */
 export function corePolygons(f, maxKm = 300) {
   const parts = polygonsOf(f).map(describe).sort((a, b) => b.area - a.area);
@@ -103,7 +103,7 @@ export function corePolygons(f, maxKm = 300) {
   return { kept: kept.map((p) => p.poly), dropped: rest.length, total: parts.length };
 }
 
-// Geschlossener Ring: am weitesten entfernten Punkt teilen, beide Hälften vereinfachen
+// Closed ring: split at the farthest point, simplify both halves
 function simplifyRing(points, tolerance) {
   if (points.length < 5) return points;
   const [x0, y0] = points[0];
@@ -121,7 +121,7 @@ function simplifyRing(points, tolerance) {
   return [...first, ...second.slice(1)];
 }
 
-// Douglas-Peucker-Vereinfachung in Pixeln (offene Linie)
+// Douglas-Peucker simplification in pixels (open line)
 function simplify(points, tolerance) {
   if (points.length < 4) return points;
   const keep = new Uint8Array(points.length);
@@ -160,8 +160,8 @@ function ringArea(points) {
 }
 
 /**
- * Umriss als eigenständige SVG: flächentreue Azimutalprojektion um die
- * Landesmitte, auf 1000 px skaliert, vereinfacht, Farbe per CSS (currentColor).
+ * Outline as a standalone SVG: equal-area azimuthal projection around the
+ * country's center, scaled to 1000 px, simplified, color via CSS (currentColor).
  */
 export function outlineSvg(polygons, { size = 1000, pad = 16, tolerance = 1, minArea = 3 } = {}) {
   const geo = { type: 'MultiPolygon', coordinates: polygons };
@@ -186,7 +186,7 @@ export function outlineSvg(polygons, { size = 1000, pad = 16, tolerance = 1, min
       if (simple.length >= 4 && ringArea(simple) >= minArea) rings.push(simple);
     }
   }
-  // Notfall (z. B. sehr kleine Inselstaaten): nichts wegwerfen
+  // Fallback (e.g. very small island states): throw nothing away
   if (rings.length === 0) {
     for (const poly of projected) for (const ring of poly) rings.push(ring.map(([x, y]) => [(x - minX) * s + pad, (y - minY) * s + pad]));
   }

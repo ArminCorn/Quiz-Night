@@ -5,18 +5,18 @@
     "A": "Team A",
     "B": "Team B"
   },
-  "formatOrder": [
-    "kategorien",
+  "gameOrder": [
+    "last-one-talking",
     "quiz",
-    "laender",
+    "countrivia",
     "wavelength",
     "bluff",
     "familyfeud"
   ],
-  "globalpunkte": {
-    "_hinweis": "PLATZHALTER – Werte stehen noch nicht fest. Wer ein Format mit mehr Formatpunkten gewinnt, bekommt 'sieger' Globalpunkte, der Verlierer 0, bei Gleichstand beide. Abweichend pro Format z. B. \"formate\": { \"familyfeud\": 20 }.",
-    "sieger": 10,
-    "formate": {}
+  "globalPoints": {
+    "_note": "PLACEHOLDER – values not final. The team that wins a game (more game points) gets 'winner' global points, the loser 0, both on a tie. Per-game overrides e.g. \"games\": { \"familyfeud\": 20 }.",
+    "winner": 10,
+    "games": {}
   },
   "buzzer": {
     "keys": { "A": "a", "B": "l" }

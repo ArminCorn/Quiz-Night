@@ -1,14 +1,13 @@
-// Ländernamen (deutsch), ISO-Codes und Kontinent-Vorschlag.
+// Country names (English), ISO codes and continent suggestion.
 import { createRequire } from 'node:module';
 import isoCountries from 'i18n-iso-countries';
 import { countries as countryList } from 'countries-list';
 
 const require = createRequire(import.meta.url);
-isoCountries.registerLocale(require('i18n-iso-countries/langs/de.json'));
 isoCountries.registerLocale(require('i18n-iso-countries/langs/en.json'));
 
-export const CONTINENTS = ['Europa', 'Asien', 'Afrika', 'Nordamerika', 'Südamerika', 'Ozeanien'];
-const CONTINENT_DE = { EU: 'Europa', AS: 'Asien', AF: 'Afrika', NA: 'Nordamerika', SA: 'Südamerika', OC: 'Ozeanien' };
+export const CONTINENTS = ['Europe', 'Asia', 'Africa', 'North America', 'South America', 'Oceania'];
+const CONTINENT_NAMES = { EU: 'Europe', AS: 'Asia', AF: 'Africa', NA: 'North America', SA: 'South America', OC: 'Oceania' };
 
 export function lookupCountry(isoInput) {
   const iso = String(isoInput ?? '').trim().toUpperCase();
@@ -17,19 +16,19 @@ export function lookupCountry(isoInput) {
   const all = (info?.continents ?? [info?.continent]).filter(Boolean);
   return {
     iso,
-    name: isoCountries.getName(iso, 'de', { select: 'official' }) ?? isoCountries.getName(iso, 'de'),
-    shortName: isoCountries.getName(iso, 'de', { select: 'alias' }) ?? null,
+    // Short common name ("Vietnam" rather than "Viet Nam" where an alias exists)
+    name: info?.name ?? isoCountries.getName(iso, 'en'),
     numeric: isoCountries.alpha2ToNumeric(iso),
-    kontinent: CONTINENT_DE[info?.continent] ?? null,
-    weitereKontinente: all.map((c) => CONTINENT_DE[c]).filter((c) => c && c !== CONTINENT_DE[info?.continent]),
+    continent: CONTINENT_NAMES[info?.continent] ?? null,
+    otherContinents: all.map((c) => CONTINENT_NAMES[c]).filter((c) => c && c !== CONTINENT_NAMES[info?.continent]),
   };
 }
 
-/** Kontinent für die Weltkarte (nach ISO-Nummerncode). */
+/** Continent for the world map (by ISO numeric code). */
 export function mapContinent(numeric) {
   const iso = numeric ? isoCountries.numericToAlpha2(numeric) : null;
   if (!iso) return null;
-  // Für die Karte komplett zu Asien, sonst leuchtet „Europa“ bis Sibirien
-  if (['RU', 'TR', 'KZ'].includes(iso)) return 'Asien';
-  return CONTINENT_DE[countryList[iso]?.continent] ?? null;
+  // Entirely Asia on the map, otherwise "Europe" would light up all the way to Siberia
+  if (['RU', 'TR', 'KZ'].includes(iso)) return 'Asia';
+  return CONTINENT_NAMES[countryList[iso]?.continent] ?? null;
 }

@@ -1,4 +1,4 @@
-/* Beamer-Ansicht – feste Bühne 1920×1080, wird per JS skaliert */
+/* TV view – fixed 1920×1080 stage, scaled via JS */
 
 body.screen {
   overflow: hidden;
@@ -20,7 +20,7 @@ body.hide-cursor * {
   transform-origin: center;
 }
 
-/* Feine Scanline-Textur über dem ganzen Bild */
+/* Fine scanline texture over the whole picture */
 .scanlines {
   position: absolute;
   inset: 0;
@@ -45,7 +45,7 @@ body.hide-cursor * {
   color: var(--paper-faint);
 }
 
-/* ------------------------------------------------ Kapitelleiste */
+/* ------------------------------------------------ Chapter bar */
 
 .chapters {
   position: absolute;
@@ -88,7 +88,7 @@ body.hide-cursor * {
   opacity: 0.12;
 }
 
-/* ------------------------------------------------ Szenen */
+/* ------------------------------------------------ Scenes */
 
 .scene-layer,
 .scene {
@@ -112,7 +112,7 @@ body.hide-cursor * {
   }
 }
 
-/* ------------------------------------------------ Übersicht */
+/* ------------------------------------------------ Overview */
 
 .scene-lobby {
   display: flex;
@@ -261,7 +261,7 @@ body.hide-cursor * {
   }
 }
 
-/* ------------------------------------------------ Format läuft */
+/* ------------------------------------------------ Game running */
 
 .play-content {
   position: absolute;
@@ -278,7 +278,7 @@ body.hide-cursor * {
   color: var(--paper-faint);
 }
 
-/* Bauchbinde unten links */
+/* Lower third bottom left */
 .lower-third {
   position: absolute;
   z-index: 4;
@@ -348,7 +348,7 @@ body.hide-cursor * {
   }
 }
 
-/* Formatpunkte unten rechts */
+/* Game points bottom right */
 .scorebug {
   position: absolute;
   z-index: 4;
@@ -402,7 +402,7 @@ body.hide-cursor * {
   }
 }
 
-/* ------------------------------------------------ Zwischenstand */
+/* ------------------------------------------------ Standings */
 
 .summary-step {
   position: absolute;
@@ -415,7 +415,7 @@ body.hide-cursor * {
   padding-top: 24px;
 }
 
-/* Schritt 1: Formatsieger */
+/* Step 1: game winner */
 .result-title {
   width: 1680px;
   margin: 0;

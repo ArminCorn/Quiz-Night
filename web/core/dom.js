@@ -1,8 +1,8 @@
-// Kleine DOM-Helfer für Kern und Formate (import { h } from '@core/dom.js').
+// Small DOM helpers for the core and the games (import { h } from '@core/dom.js').
 
 /**
- * Element bauen: h('div', { class: 'x', onClick: fn }, 'Text', kind, [weitere])
- * Texte werden immer als Text eingefügt (kein HTML) – sicher für Teamnamen usw.
+ * Build an element: h('div', { class: 'x', onClick: fn }, 'Text', child, [more])
+ * Texts are always inserted as text (no HTML) – safe for team names etc.
  */
 export function h(tag, props, ...children) {
   const el = document.createElement(tag);
@@ -28,13 +28,13 @@ function append(el, children) {
   }
 }
 
-/** Text nur setzen, wenn er sich ändert (verhindert unnötiges Neuzeichnen). */
+/** Only set the text if it changes (avoids needless repaints). */
 export function setText(el, value) {
   const text = String(value ?? '');
   if (el.textContent !== text) el.textContent = text;
 }
 
-/** CSS-Animation (erneut) abspielen, indem die Klasse kurz entfernt wird. */
+/** (Re)play a CSS animation by briefly removing the class. */
 export function replay(el, className) {
   el.classList.remove(className);
   void el.offsetWidth; // Reflow erzwingen
@@ -42,8 +42,8 @@ export function replay(el, className) {
 }
 
 /**
- * Schriftgröße so weit verkleinern, bis der Text in seine Box passt.
- * Die Box (el) braucht eine feste Breite; maxHeight begrenzt die Höhe.
+ * Shrink the font size until the text fits its box.
+ * The box (el) needs a fixed width; maxHeight limits the height.
  */
 export function fitText(el, { max, min = 24, maxHeight, step = 4 }) {
   let size = max;
@@ -56,7 +56,7 @@ export function fitText(el, { max, min = 24, maxHeight, step = 4 }) {
   return size;
 }
 
-/** Zahl von a nach b hochzählen lassen. Neuer Aufruf auf demselben Element bricht den alten ab. */
+/** Count a number up from a to b. A new call on the same element cancels the old one. */
 export function countUp(el, from, to, duration = 1400) {
   const token = Symbol('count');
   el._countToken = token;
@@ -75,13 +75,13 @@ export function countUp(el, from, to, duration = 1400) {
   });
 }
 
-/** Laufende Hochzähl-Animation abbrechen und Wert direkt setzen. */
+/** Cancel a running count-up and set the value directly. */
 export function setCount(el, value) {
   el._countToken = null;
   setText(el, formatNumber(value));
 }
 
-/** Wert zwischen Teams formatieren (negative Zahlen mit echtem Minus). */
+/** Format a value (negative numbers with a real minus sign). */
 export function formatNumber(n) {
   return n < 0 ? `−${Math.abs(n)}` : String(n);
 }

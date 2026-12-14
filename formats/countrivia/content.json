@@ -1,0 +1,116 @@
+{
+  "_note": "Countries for Countrivia. New country: npm run country -- DE (creates everything except the hint). Entries with [COUNTRY] or [HINT] are skipped in the game. Order here = order of play. The order of the colors does not matter, the screen sorts them by lightness.",
+  "points": [100, 75, 55, 40],
+  "countries": [
+    {
+      "iso": "JP",
+      "name": "Japan",
+      "continent": "Asia",
+      "colors": ["#BC002D", "#FFFFFF"],
+      "outline": "outlines/jp.svg",
+      "flag": "flags/jp.svg",
+      "hint": "Example hint: Home of sushi, bullet trains and cherry blossom festivals.",
+      "coreTerritoryOnly": true,
+      "example": true
+    },
+    {
+      "iso": "BR",
+      "name": "Brazil",
+      "continent": "South America",
+      "colors": ["#002776", "#009B3A", "#FEDF00", "#FFFFFF"],
+      "outline": "outlines/br.svg",
+      "flag": "flags/br.svg",
+      "hint": "Example hint: Record World Cup winner with the most famous carnival in the world.",
+      "coreTerritoryOnly": true,
+      "example": true
+    },
+    {
+      "iso": "SE",
+      "name": "Sweden",
+      "continent": "Europe",
+      "colors": ["#006AA7", "#FECC00"],
+      "outline": "outlines/se.svg",
+      "flag": "flags/se.svg",
+      "hint": "Example hint: Home of Pippi Longstocking, moose and a big furniture store.",
+      "coreTerritoryOnly": true,
+      "example": true
+    },
+    {
+      "iso": "",
+      "name": "[COUNTRY]",
+      "continent": "",
+      "colors": [],
+      "outline": "",
+      "flag": "",
+      "hint": "[HINT]",
+      "coreTerritoryOnly": true,
+      "example": false
+    },
+    {
+      "iso": "",
+      "name": "[COUNTRY]",
+      "continent": "",
+      "colors": [],
+      "outline": "",
+      "flag": "",
+      "hint": "[HINT]",
+      "coreTerritoryOnly": true,
+      "example": false
+    },
+    {
+      "iso": "",
+      "name": "[COUNTRY]",
+      "continent": "",
+      "colors": [],
+      "outline": "",
+      "flag": "",
+      "hint": "[HINT]",
+      "coreTerritoryOnly": true,
+      "example": false
+    },
+    {
+      "iso": "",
+      "name": "[COUNTRY]",
+      "continent": "",
+      "colors": [],
+      "outline": "",
+      "flag": "",
+      "hint": "[HINT]",
+      "coreTerritoryOnly": true,
+      "example": false
+    },
+    {
+      "iso": "",
+      "name": "[COUNTRY]",
+      "continent": "",
+      "colors": [],
+      "outline": "",
+      "flag": "",
+      "hint": "[HINT]",
+      "coreTerritoryOnly": true,
+      "example": false
+    },
+    {
+      "iso": "",
+      "name": "[COUNTRY]",
+      "continent": "",
+      "colors": [],
+      "outline": "",
+      "flag": "",
+      "hint": "[HINT]",
+      "coreTerritoryOnly": true,
+      "example": false
+    },
+    {
+      "iso": "",
+      "name": "[COUNTRY]",
+      "continent": "",
+      "colors": [],
+      "outline": "",
+      "flag": "",
+      "hint": "[HINT]",
+      "coreTerritoryOnly": true,
+      "example": false
+    }
+  ]
+}

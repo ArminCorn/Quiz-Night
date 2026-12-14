@@ -1,19 +1,19 @@
 # Sounds
 
-Hier kommen die Audiodateien hinein. Der Dateiname (ohne Endung) ist der Name des Sounds.
+Put the audio files here. The file name (without extension) is the name of the sound.
 
-| Datei (Beispiel)    | Wann er spielt                                     |
+| File (example)      | When it plays                                      |
 |---------------------|----------------------------------------------------|
-| `formatIntro.mp3`   | Ein Format startet (Intro-Screen)                  |
-| `reveal.mp3`        | Kategorien: eine Kategorie wird aufgedeckt         |
-| `roundEnd.mp3`      | Kategorien: ein Team holt den Rundenpunkt          |
-| `scoreUpdate.mp3`   | Zwischenstand: Punkte wandern in den Gesamtstand   |
-| `buzz.mp3`          | Ein Team hat gebuzzert                             |
-| `correct.mp3`       | Richtige Antwort (z. B. Länderraten)               |
-| `wrong.mp3`         | Falsche Antwort (z. B. Länderraten)                |
+| `formatIntro.mp3`   | A game starts (intro screen)                       |
+| `reveal.mp3`        | A category is revealed · Countrivia: country reveal |
+| `roundEnd.mp3`      | End of a round                                     |
+| `buzz.mp3`          | A team has buzzed                                  |
+| `correct.mp3`       | Right answer (e.g. Countrivia)                     |
+| `wrong.mp3`         | Wrong answer (e.g. Countrivia)                     |
+| `scoreUpdate.mp3`   | Global points are added to the standings           |
 
-- Erlaubte Endungen: `.mp3`, `.ogg`, `.wav`, `.m4a`, `.aac`, `.webm`, `.flac`
-- Groß-/Kleinschreibung beachten: `roundEnd.mp3`, nicht `roundend.mp3`.
-- Fehlt eine Datei, passiert einfach nichts.
-- Neue Dateien werden beim nächsten Neuladen des Beamer-Fensters erkannt (kein Neustart nötig).
-- Sounds spielen nur im Beamer-Fenster. Damit der Browser Ton erlaubt, einmal in das Beamer-Fenster klicken.
+- Allowed extensions: `.mp3`, `.ogg`, `.wav`, `.m4a`, `.aac`, `.webm`, `.flac`
+- Mind upper/lower case: `roundEnd.mp3`, not `roundend.mp3`.
+- If a file is missing, nothing happens.
+- New files are picked up the next time the TV window is reloaded (no restart needed).
+- Sounds only play in the TV window. Click into the TV window once so the browser allows audio.
