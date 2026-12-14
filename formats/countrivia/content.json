@@ -1,5 +1,6 @@
 {
   "_note": "Countries for Countrivia. New country: npm run country -- DE (creates everything except the hint). Entries with [COUNTRY] or [HINT] are skipped in the game. Order here = order of play. The order of the colors does not matter, the screen sorts them by lightness.",
+  "introRules": ["Guess the country from four clues: flag colors, continent, outline, hint.", "Buzz once per clue – the earlier, the more points (100 · 75 · 55 · 40)."],
   "points": [100, 75, 55, 40],
   "countries": [
     {

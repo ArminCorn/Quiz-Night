@@ -53,7 +53,7 @@ function get(path, headers = {}) {
 }
 
 test('Start output shows no network address and no /play', () => {
-  assert.doesNotMatch(output, /\b\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}\b|\/play/);
+  assert.doesNotMatch(output, /\b\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}\b|\/play/, `start output was:\n${output}`);
   assert.match(output, /Only reachable on this laptop/);
 });
 
@@ -69,7 +69,7 @@ test('A foreign Host header is rejected', async () => {
   assert.equal(await get('/api/config', { host: '192.168.1.5:3000' }), 403);
 });
 
-test('WebSocket: localhost ja, fremder Origin nein', async () => {
+test('WebSocket: localhost yes, foreign origin no', async () => {
   const open = (origin) =>
     new Promise((resolve) => {
       const ws = new WebSocket(`ws://127.0.0.1:${port}/ws`, { headers: origin ? { origin } : {} });

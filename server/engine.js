@@ -9,6 +9,10 @@
 //   intro   → intro screen of a game
 //   play    → the game is running (game points visible)
 //   summary → game winner, then standings: global points move into the total
+//
+// Independent of the phase, the half-time break can be switched on
+// (state.halfTime). The TV then shows the break screen; Space ends it and
+// everything continues exactly where it was.
 
 export const TEAMS = ['A', 'B'];
 const MAX_TEAM_NAME = 30;
@@ -27,6 +31,8 @@ export function createInitialState({ teams }) {
     totalPoints: { A: 0, B: 0 },
     summary: null,
     formatState: null,
+    introRules: [],
+    halfTime: false,
     buzzer: closedBuzzer(),
   };
 }
@@ -38,13 +44,12 @@ export function closedBuzzer() {
 
 /**
  * Global points at the end of a game: the team with more game points wins the
- * game and gets `winner` global points, the loser 0. On a tie both teams get
- * the full value. Per-game overrides via `games`.
- * (config.json → "globalPoints")
+ * game and gets the game's global points, the loser 0. On a tie both teams
+ * get them. (config.json → "globalPoints": { "<game id>": n })
+ * A game without an entry gives `fallback` (its game number).
  */
-export function formatAward(formatId, formatPoints, globalPoints = {}) {
-  const perGame = globalPoints.games?.[formatId];
-  const value = Number.isInteger(perGame) ? perGame : Number.isInteger(globalPoints.winner) ? globalPoints.winner : 10;
+export function formatAward(formatId, formatPoints, globalPoints = {}, fallback = 1) {
+  const value = Number.isInteger(globalPoints[formatId]) ? globalPoints[formatId] : fallback;
   const { A, B } = formatPoints;
   const winner = A > B ? 'A' : B > A ? 'B' : null;
   return {
@@ -53,9 +58,10 @@ export function formatAward(formatId, formatPoints, globalPoints = {}) {
   };
 }
 
-export function createEngine(registry, { globalPoints = {} } = {}) {
+export function createEngine(registry, { globalPoints = {}, halfTimeAfterGame = null } = {}) {
   const nextPlayable = (state) =>
     registry.order.find((f) => f.playable && !state.done.includes(f.id)) ?? null;
+  const gameNumber = (id) => registry.order.findIndex((f) => f.id === id) + 1;
 
   // Interface that games get in init() and in their actions.
   function makeApi(draft, fx) {
@@ -123,6 +129,10 @@ export function createEngine(registry, { globalPoints = {} } = {}) {
     draft.formatState = null;
     const content = registry.loadContent(id);
     draft.formatState = mod.init(content, makeApi(draft, fx)) ?? {};
+    // Two short rule lines for the intro screen (from the game's content file)
+    draft.introRules = Array.isArray(content?.introRules)
+      ? content.introRules.filter((r) => typeof r === 'string' && r.trim()).slice(0, 2).map((r) => r.trim())
+      : [];
     fx.effects.push({ sound: 'formatIntro' });
     fx.label = `${entry.name} started`;
   }
@@ -135,7 +145,7 @@ export function createEngine(registry, { globalPoints = {} } = {}) {
     if (!draft.done.includes(id)) draft.done.push(id);
     draft.phase = 'summary';
     draft.buzzer = closedBuzzer();
-    const award = formatAward(id, draft.formatPoints, globalPoints);
+    const award = formatAward(id, draft.formatPoints, globalPoints, gameNumber(id));
     draft.summary = {
       formatId: id,
       formatPoints: { ...draft.formatPoints },
@@ -149,6 +159,7 @@ export function createEngine(registry, { globalPoints = {} } = {}) {
   }
 
   function runFormatAction(draft, name, payload, fx) {
+    if (draft.halfTime) throw new ActionError('The half-time break is on – end it first (Space).');
     if (draft.phase !== 'play') throw new ActionError('The game is not running.');
     const mod = registry.module(draft.current);
     const action = mod?.actions?.[name];
@@ -162,6 +173,11 @@ export function createEngine(registry, { globalPoints = {} } = {}) {
   const core = {
     // Space bar: the next step, whatever it is.
     next(draft, payload, fx) {
+      if (draft.halfTime) {
+        draft.halfTime = false;
+        fx.label = 'Half-time break ended';
+        return;
+      }
       switch (draft.phase) {
         case 'lobby': {
           const next = nextPlayable(draft);
@@ -189,19 +205,24 @@ export function createEngine(registry, { globalPoints = {} } = {}) {
             fx.effects.push({ sound: 'scoreUpdate' });
             fx.label = 'Global points added';
           } else {
+            // After the game set in halfTimeAfterGame, the half-time break follows
+            const breakNow = halfTimeAfterGame != null && gameNumber(draft.summary.formatId) === halfTimeAfterGame;
             draft.phase = 'lobby';
             draft.current = null;
             draft.formatState = null;
             draft.formatPoints = { A: 0, B: 0 };
             draft.summary = null;
+            draft.introRules = [];
             draft.buzzer = closedBuzzer();
-            fx.label = 'Back to overview';
+            draft.halfTime = breakNow;
+            fx.label = breakNow ? 'Half-time break' : 'Back to overview';
           }
           return;
       }
     },
 
     startFormat(draft, payload, fx) {
+      if (draft.halfTime) throw new ActionError('The half-time break is on – end it first (Space).');
       if (draft.phase !== 'lobby') throw new ActionError('Games can only be started from the overview.');
       startFormat(draft, String(payload.id ?? ''), fx);
     },
@@ -215,7 +236,7 @@ export function createEngine(registry, { globalPoints = {} } = {}) {
     buzz(draft, payload, fx) {
       const { team } = payload;
       assertTeam(team);
-      if (draft.phase !== 'play' || !draft.buzzer?.open?.[team]) return;
+      if (draft.halfTime || draft.phase !== 'play' || !draft.buzzer?.open?.[team]) return;
       draft.buzzer = { open: { A: false, B: false }, winner: team };
       fx.effects.push({ sound: 'buzz' }, { buzz: team });
       fx.label = `Buzz: ${draft.teams[team]}${payload.source === 'manual' ? ' (manual)' : ''}`;
@@ -247,6 +268,12 @@ export function createEngine(registry, { globalPoints = {} } = {}) {
       fx.label = scope === 'total'
         ? `Total points ${amount} for ${draft.teams[team]}`
         : `${amount} for ${draft.teams[team]}`;
+    },
+
+    // Half-time break on/off (button in the host view, any time)
+    toggleHalfTime(draft, payload, fx) {
+      draft.halfTime = typeof payload.on === 'boolean' ? payload.on : !draft.halfTime;
+      fx.label = draft.halfTime ? 'Half-time break started' : 'Half-time break ended';
     },
 
     setTeams(draft, payload, fx) {
@@ -305,17 +332,20 @@ export function createEngine(registry, { globalPoints = {} } = {}) {
         ? { ...state.summary, formatName: registry.get(state.summary.formatId)?.name ?? state.summary.formatId }
         : null,
       current: entry
-        ? { id: entry.id, name: entry.name, color: entry.color, number: idx + 1, count: registry.order.length }
+        ? { id: entry.id, name: entry.name, color: entry.color, number: idx + 1, count: registry.order.length, rules: state.introRules ?? [] }
         : null,
-      chapters: registry.order.map((f) => ({
+      chapters: registry.order.map((f, i) => ({
         id: f.id,
         name: f.name,
         color: f.color,
+        number: i + 1,
         playable: f.playable,
         done: state.done.includes(f.id),
         active: f.id === state.current,
       })),
-      next: next ? { id: next.id, name: next.name, color: next.color } : null,
+      next: next ? { id: next.id, name: next.name, color: next.color, number: gameNumber(next.id) } : null,
+      halfTime: Boolean(state.halfTime),
+      halfTimeAfter: halfTimeAfterGame,
       buzzer: state.buzzer ?? closedBuzzer(),
       format,
     };
@@ -333,6 +363,8 @@ export function createEngine(registry, { globalPoints = {} } = {}) {
     }
     state.done = state.done.filter((id) => registry.get(id));
     if (!state.buzzer || state.phase !== 'play') state.buzzer = closedBuzzer();
+    state.halfTime = state.halfTime === true;
+    if (!Array.isArray(state.introRules)) state.introRules = [];
     return state;
   }
 

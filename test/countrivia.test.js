@@ -7,8 +7,8 @@ import { ActionError, createEngine, createInitialState } from '../server/engine.
 import { loadRegistry } from '../server/registry.js';
 
 const formatsDir = join(fileURLToPath(new URL('..', import.meta.url)), 'formats');
-const registry = await loadRegistry({ formatsDir, formatOrder: ['last-one-talking', 'quiz', 'countrivia'] });
-const engine = createEngine(registry, { globalPoints: { winner: 10 } });
+const registry = await loadRegistry({ formatsDir, formatOrder: ['last-one-talking', 'countrivia'] });
+const engine = createEngine(registry, { globalPoints: { countrivia: 2 } });
 
 function start() {
   let s = createInitialState({ teams: { A: 'Red', B: 'Blue' } });
@@ -127,7 +127,7 @@ test('End of game: game winner and global points (winner and tie)', () => {
   assert.equal(t.get().summary.step, 'result');
   assert.deepEqual(t.get().summary.formatPoints, { A: 200, B: 100 });
   assert.equal(t.get().summary.winner, 'A');
-  assert.deepEqual(t.get().summary.add, { A: 10, B: 0 });
+  assert.deepEqual(t.get().summary.add, { A: 2, B: 0 });
 
   // Tie: A and B once each on clue 1, third country without a hit
   t = start();
@@ -142,5 +142,5 @@ test('End of game: game winner and global points (winner and tie)', () => {
     t.run('core', 'next');
   }
   assert.equal(t.get().summary.winner, null);
-  assert.deepEqual(t.get().summary.add, { A: 10, B: 10 }, 'tie: both teams get the global points');
+  assert.deepEqual(t.get().summary.add, { A: 2, B: 2 }, 'tie: both teams get the global points');
 });

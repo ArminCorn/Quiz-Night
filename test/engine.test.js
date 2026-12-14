@@ -70,7 +70,7 @@ test('Complete flow: overview → intro → game → standings → overview', ()
     formatPoints: { A: 2, B: 1 },
     winner: 'A',
     before: { A: 0, B: 0 },
-    add: { A: 10, B: 0 }, // winner gets the global points (default 10)
+    add: { A: 1, B: 0 }, // winner gets the global points (no config → game number 1)
     step: 'result',
     applied: false,
   });
@@ -82,7 +82,7 @@ test('Complete flow: overview → intro → game → standings → overview', ()
 
   r = run('core', 'next'); // add
   assert.equal(s.summary.applied, true);
-  assert.deepEqual(s.totalPoints, { A: 10, B: 0 });
+  assert.deepEqual(s.totalPoints, { A: 1, B: 0 });
   assert.deepEqual(r.effects, [{ sound: 'scoreUpdate' }]);
 
   run('core', 'next'); // back to the overview
@@ -210,16 +210,15 @@ test('Input helpers for input forms: cleanText and cleanInt', () => {
   assert.ok(engine);
 });
 
-test('Global points: winner gets the value, loser 0, both on a tie, per-game overrides', () => {
-  const cfg = { winner: 7, games: { countrivia: 12 } };
-  assert.deepEqual(formatAward('last-one-talking', { A: 3, B: 2 }, cfg), { winner: 'A', add: { A: 7, B: 0 } });
-  assert.deepEqual(formatAward('last-one-talking', { A: 0, B: 5 }, cfg), { winner: 'B', add: { A: 0, B: 7 } });
-  assert.deepEqual(formatAward('last-one-talking', { A: 4, B: 4 }, cfg), { winner: null, add: { A: 7, B: 7 } });
-  assert.deepEqual(formatAward('countrivia', { A: 155, B: 100 }, cfg), { winner: 'A', add: { A: 12, B: 0 } });
-  assert.deepEqual(formatAward('x', { A: 1, B: 0 }, {}), { winner: 'A', add: { A: 10, B: 0 } }, 'default 10');
+test('Global points: game n gives its value to the winner, both teams on a tie', () => {
+  const cfg = { 'last-one-talking': 1, countrivia: 2 };
+  assert.deepEqual(formatAward('last-one-talking', { A: 3, B: 2 }, cfg), { winner: 'A', add: { A: 1, B: 0 } });
+  assert.deepEqual(formatAward('countrivia', { A: 0, B: 155 }, cfg), { winner: 'B', add: { A: 0, B: 2 } });
+  assert.deepEqual(formatAward('countrivia', { A: 100, B: 100 }, cfg), { winner: null, add: { A: 2, B: 2 } });
+  assert.deepEqual(formatAward('survey-says', { A: 1, B: 0 }, cfg, 6), { winner: 'A', add: { A: 6, B: 0 } }, 'missing entry → game number');
 
   // via the engine with configuration
-  const engine = createEngine(fakeRegistry(), { globalPoints: { winner: 5 } });
+  const engine = createEngine(fakeRegistry(), { globalPoints: { tap: 5 } });
   let s = createInitialState(config);
   for (const [scope, name, payload] of [['core', 'next'], ['core', 'next'], ['format', 'tap', { team: 'B' }], ['format', 'tap', { team: 'A' }], ['core', 'endFormat']]) {
     s = engine.dispatch(s, { scope, name, payload }).state;
@@ -242,4 +241,56 @@ test('Store: a state from an older version is backed up and a new game starts', 
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
+});
+
+test('Half-time break: after the configured game, toggle any time, Space ends it', () => {
+  const engine = createEngine(fakeRegistry(), { halfTimeAfterGame: 1 });
+  let s = createInitialState(config);
+  const run = (scope, name, payload) => {
+    const r = engine.dispatch(s, { scope, name, payload });
+    s = r.state;
+    return r;
+  };
+  run('core', 'next'); // intro
+  run('core', 'next'); // play
+  run('format', 'tap', { team: 'A' });
+
+  // Toggle during a game: buzzers and game actions are paused, the game continues afterwards
+  run('core', 'toggleHalfTime');
+  assert.equal(s.halfTime, true);
+  assert.equal(engine.view(s, 'screen').halfTime, true);
+  assert.throws(() => run('format', 'tap', { team: 'A' }), ActionError);
+  assert.equal(run('core', 'buzz', { team: 'A' }).changed, false);
+  run('core', 'next'); // Space ends the break
+  assert.equal(s.halfTime, false);
+  assert.equal(s.phase, 'play');
+  run('format', 'tap', { team: 'A' });
+  assert.deepEqual(s.formatPoints, { A: 2, B: 0 });
+
+  // Normal flow: after game 1 (halfTimeAfterGame: 1) the break follows the standings
+  run('core', 'endFormat');
+  run('core', 'next'); // standings
+  run('core', 'next'); // add
+  const r = run('core', 'next'); // → lobby with half-time break
+  assert.equal(s.phase, 'lobby');
+  assert.equal(s.halfTime, true);
+  assert.equal(r.label, 'Half-time break');
+  assert.throws(() => run('core', 'startFormat', { id: 'tap' }), ActionError);
+  run('core', 'next');
+  assert.equal(s.halfTime, false);
+});
+
+test('Not built games cannot be started', () => {
+  const engine = createEngine(fakeRegistry());
+  const s = createInitialState(config);
+  assert.throws(() => engine.dispatch(s, { scope: 'core', name: 'startFormat', payload: { id: 'soon' } }), /not built yet/);
+  assert.throws(() => engine.dispatch(s, { scope: 'core', name: 'startFormat', payload: { id: 'nope' } }), /Unknown game/);
+});
+
+test('Intro rules come from the content file (max. two lines)', () => {
+  const reg = fakeRegistry();
+  reg.loadContent = () => ({ max: 2, introRules: ['Line one.', '  Line two.  ', 'Line three.'] });
+  const engine = createEngine(reg);
+  const s = engine.dispatch(createInitialState(config), { scope: 'core', name: 'next' }).state;
+  assert.deepEqual(engine.view(s, 'screen').current.rules, ['Line one.', 'Line two.']);
 });

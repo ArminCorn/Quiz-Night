@@ -26,7 +26,8 @@ test('Registry: Last One Talking is playable, unbuilt games are placeholders', (
   assert.equal(registry.order[0].id, 'last-one-talking');
   assert.equal(registry.get('last-one-talking').playable, true);
   assert.equal(registry.order.length, 6);
-  assert.equal(registry.get('quiz').playable, false);
+  assert.deepEqual(registry.order.map((g) => g.id), ['last-one-talking', 'countrivia', 'jam-session', 'board-meeting', 'same-frequency', 'survey-says']);
+  assert.equal(registry.get('jam-session').playable, false);
 });
 
 test('Example content is recognizable as an example', () => {

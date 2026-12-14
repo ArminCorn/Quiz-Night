@@ -25,7 +25,7 @@ const AUDIO_EXT = new Set(['.mp3', '.ogg', '.wav', '.m4a', '.aac', '.webm', '.fl
 
 const config = loadConfig();
 const registry = await loadRegistry({ formatsDir: join(ROOT, 'formats'), formatOrder: config.gameOrder });
-const engine = createEngine(registry, { globalPoints: config.globalPoints });
+const engine = createEngine(registry, { globalPoints: config.globalPoints, halfTimeAfterGame: config.halfTimeAfterGame });
 const dataDir = process.env.QUIZ_DATA_DIR ? resolve(process.env.QUIZ_DATA_DIR) : join(ROOT, 'data');
 const store = createStore({ dataDir, engine, config });
 const settings = createSettingsStore({ dataDir, config });
@@ -274,7 +274,8 @@ function loadConfig() {
     subtitle: '',
     teams: { A: 'Team A', B: 'Team B' },
     gameOrder: [],
-    globalPoints: { winner: 10, games: {} },
+    halfTimeAfterGame: null,
+    globalPoints: {},
     port: 3000,
   };
   const file = join(ROOT, 'config.json');

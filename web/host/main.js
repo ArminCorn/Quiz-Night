@@ -63,6 +63,9 @@ const statusDot = h('span', { class: 'status-dot' });
 const statusText = h('span', {}, 'connecting …');
 const phaseBadge = h('span', { class: 'phase-badge label' });
 
+// Half-time break on/off – possible at any time
+const halfTimeBtn = h('button', { class: 'btn btn-ghost', onClick: () => send('core', 'toggleHalfTime') }, 'Half-time break');
+
 const header = h(
   'header',
   { class: 'host-header' },
@@ -72,6 +75,7 @@ const header = h(
     'div',
     { class: 'header-right' },
     h('span', { class: 'status' }, statusDot, statusText),
+    halfTimeBtn,
     h('button', { class: 'btn btn-ghost', onClick: () => buzzerPanel.open() }, 'Buzzer'),
     h('button', { class: 'btn btn-ghost', onClick: openScreenWindow }, 'Open TV window'),
     h('button', { class: 'btn btn-danger-ghost', onClick: newGame }, 'New game'),
@@ -150,8 +154,10 @@ function onState(msg) {
 
 function render() {
   const v = view;
-  setText(phaseBadge, PHASE_NAMES[v.phase] ?? v.phase);
-  phaseBadge.style.setProperty('--c', v.current?.color ?? 'var(--paper-faint)');
+  setText(phaseBadge, v.halfTime ? 'Half-time break' : PHASE_NAMES[v.phase] ?? v.phase);
+  phaseBadge.style.setProperty('--c', v.halfTime ? 'var(--paper)' : v.current?.color ?? 'var(--paper-faint)');
+  setText(halfTimeBtn, v.halfTime ? 'End half-time break' : 'Half-time break');
+  halfTimeBtn.classList.toggle('is-on', v.halfTime);
 
   // Next step
   const step = nextStep(v);
@@ -183,6 +189,10 @@ function render() {
 // ================================================================ Next step
 
 function nextStep(v) {
+  if (v.halfTime) {
+    const back = v.phase === 'lobby' ? 'the overview' : v.current ? v.current.name : 'the game';
+    return { label: 'End the half-time break', detail: `The TV goes back to ${back}.` };
+  }
   switch (v.phase) {
     case 'lobby':
       return v.next
@@ -484,6 +494,22 @@ function renderChapters(v) {
       action,
     );
   });
+  // Half-time break between the games (no game, no points)
+  if (v.halfTimeAfter && v.halfTimeAfter < items.length) {
+    items.splice(
+      v.halfTimeAfter,
+      0,
+      h(
+        'li',
+        { class: `chapter-item chapter-break-row${v.halfTime ? ' is-active' : ''}` },
+        h('span', { class: 'ch-num' }, '–'),
+        h('span', { class: 'ch-swatch' }),
+        h('span', { class: 'ch-name' }, 'Half-time break'),
+        h('span', { class: 'ch-status' }, v.halfTime ? 'on' : `after game ${v.halfTimeAfter}`),
+        null,
+      ),
+    );
+  }
   chapterList.replaceChildren(...items);
 }
 

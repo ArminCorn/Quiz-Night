@@ -1,9 +1,16 @@
 {
   "_note": "EXAMPLE CONTENT: replace with real categories before the evening. The order here is the order of play. Each entry is either a text or an object with \"title\" and optionally \"hostNote\" (note for the host only).",
+  "introRules": [
+    "Take turns naming things that fit the category.",
+    "1 point per answer. Repeat one or take too long – you're out."
+  ],
   "categories": [
     "Example: Animals at the zoo",
     "Example: Kinds of fruit",
-    { "title": "Example: European capitals", "hostNote": "Notes like this one are only visible to the host." },
+    {
+      "title": "Example: European capitals",
+      "hostNote": "Notes like this one are only visible to the host."
+    },
     "Example: Things in the kitchen",
     "Example: Sports played with a ball"
   ]

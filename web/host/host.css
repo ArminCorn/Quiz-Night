@@ -653,3 +653,23 @@ body.is-offline .host-main {
   border-color: var(--red);
   color: var(--paper);
 }
+
+/* ------------------------------------------------ Half-time break */
+
+.btn.is-on {
+  background: var(--paper);
+  border-color: var(--paper);
+  color: var(--night);
+}
+.chapter-break-row .ch-swatch {
+  border: 1px dashed var(--paper-faint);
+}
+.chapter-break-row .ch-name {
+  font-style: italic;
+  color: var(--paper-dim);
+}
+.chapter-break-row.is-active .ch-name,
+.chapter-break-row.is-active .ch-status {
+  color: var(--paper);
+  font-weight: 700;
+}

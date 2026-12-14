@@ -89,7 +89,7 @@
 }
 .lot-banner-text {
   display: block;
-  width: 1760px;
+  width: 1680px; /* inside the safe area */
   overflow: hidden;
   white-space: nowrap;
   text-align: center;

@@ -1,19 +1,21 @@
 // Fixed building blocks of the TV view: chapter bar, lower third, score bug.
 import { formatNumber, h, replay, setText } from '../core/dom.js';
 
-/** Chapter bar at the top: all games, small and subdued. */
+/** Chapter bar at the top: all games, small and subdued, plus a faint half-time mark. */
 export function createChapters() {
   const el = h('div', { class: 'chapters', 'aria-hidden': 'true' });
   const items = new Map();
+  let breakMark = null;
 
   return {
     el,
     update(view) {
-      const ids = view.chapters.map((c) => c.id).join('|');
+      const ids = `${view.chapters.map((c) => c.id).join('|')}#${view.halfTimeAfter ?? ''}`;
       if (el.dataset.ids !== ids) {
         el.dataset.ids = ids;
         el.replaceChildren();
         items.clear();
+        breakMark = null;
         view.chapters.forEach((chapter, i) => {
           const item = h(
             'div',
@@ -23,8 +25,13 @@ export function createChapters() {
           );
           items.set(chapter.id, item);
           el.append(item);
+          if (i + 1 === view.halfTimeAfter && i + 1 < view.chapters.length) {
+            breakMark = h('div', { class: 'chapter-break' }, h('span', { class: 'chapter-break-label' }, 'Half-time'), h('span', { class: 'chapter-break-line' }));
+            el.append(breakMark);
+          }
         });
       }
+      breakMark?.classList.toggle('is-active', Boolean(view.halfTime));
       for (const chapter of view.chapters) {
         const item = items.get(chapter.id);
         item.style.setProperty('--c', chapter.color);
