@@ -161,6 +161,9 @@ async function main() {
   }
 }
 
-if (process.argv[1] && fileURLToPath(import.meta.url) === resolve(process.argv[1])) {
+// Run only when started directly (npm run country), not when imported by the tests.
+// Windows: paths may differ in upper/lower case (e.g. the drive letter).
+const samePath = (a, b) => (process.platform === 'win32' ? a.toLowerCase() === b.toLowerCase() : a === b);
+if (process.argv[1] && samePath(fileURLToPath(import.meta.url), resolve(process.argv[1]))) {
   main().catch((err) => fail(err.message));
 }
