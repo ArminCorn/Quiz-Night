@@ -2,7 +2,7 @@
   "name": "quiz-night",
   "version": "0.1.0",
   "private": true,
-  "description": "Lokale Gameshow-Website für den Quiz-Abend: Beamer-Ansicht, Gamemaster-Steuerung, Formate als Module.",
+  "description": "Local game-show website for the quiz night: TV screen, host controls, games as modules.",
   "type": "module",
   "engines": {
     "node": ">=22"
@@ -13,8 +13,8 @@
     "build": "vite build",
     "dev": "node server/index.js --dev",
     "test": "node --test \"test/**/*.test.js\"",
-    "land": "node scripts/land.js",
-    "weltkarte": "node scripts/weltkarte.js"
+    "country": "node scripts/country.js",
+    "world-map": "node scripts/world-map.js"
   },
   "dependencies": {
     "@fontsource-variable/archivo": "^5.2.8",

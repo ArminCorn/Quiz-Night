@@ -1,19 +1,21 @@
-// Feste Bausteine der Beamer-Ansicht: Kapitelleiste, Bauchbinde, Punkteanzeige.
+// Fixed building blocks of the TV view: chapter bar, lower third, score bug.
 import { formatNumber, h, replay, setText } from '../core/dom.js';
 
-/** Kapitelleiste oben: alle Formate, klein und zurückgenommen. */
+/** Chapter bar at the top: all games, small and subdued, plus a faint half-time mark. */
 export function createChapters() {
   const el = h('div', { class: 'chapters', 'aria-hidden': 'true' });
   const items = new Map();
+  let breakMark = null;
 
   return {
     el,
     update(view) {
-      const ids = view.chapters.map((c) => c.id).join('|');
+      const ids = `${view.chapters.map((c) => c.id).join('|')}#${view.halfTimeAfter ?? ''}`;
       if (el.dataset.ids !== ids) {
         el.dataset.ids = ids;
         el.replaceChildren();
         items.clear();
+        breakMark = null;
         view.chapters.forEach((chapter, i) => {
           const item = h(
             'div',
@@ -23,8 +25,13 @@ export function createChapters() {
           );
           items.set(chapter.id, item);
           el.append(item);
+          if (i + 1 === view.halfTimeAfter && i + 1 < view.chapters.length) {
+            breakMark = h('div', { class: 'chapter-break' }, h('span', { class: 'chapter-break-label' }, 'Half-time'), h('span', { class: 'chapter-break-line' }));
+            el.append(breakMark);
+          }
         });
       }
+      breakMark?.classList.toggle('is-active', Boolean(view.halfTime));
       for (const chapter of view.chapters) {
         const item = items.get(chapter.id);
         item.style.setProperty('--c', chapter.color);
@@ -35,7 +42,7 @@ export function createChapters() {
   };
 }
 
-/** Bauchbinde unten links: Formatname + Zusatz (z. B. „Runde 3“). */
+/** Lower third bottom left: game name + extra text (e.g. "Round 3"). */
 export function createLowerThird() {
   const name = h('span', { class: 'lt-name display' });
   const sub = h('span', { class: 'lt-sub label' });
@@ -57,27 +64,34 @@ export function createLowerThird() {
   };
 }
 
-/** Formatpunkte unten rechts: „TEAM A 2 : 1 TEAM B“ */
+/** Game points bottom right: "TEAM A 2 : 1 TEAM B" */
 export function createScorebug() {
   const nameA = h('span', { class: 'sb-name' });
   const nameB = h('span', { class: 'sb-name' });
   const numA = h('span', { class: 'sb-num display num' });
   const numB = h('span', { class: 'sb-num display num' });
   const el = h('div', { class: 'scorebug' }, nameA, numA, h('span', { class: 'sb-sep' }, ':'), numB, nameB);
+  let timer = null;
 
   return {
     el,
-    update(view, { animate = false } = {}) {
+    // delay: a game may hold the new points back briefly (e.g. until its banner is gone)
+    update(view, { animate = false, delay = 0 } = {}) {
       setText(nameA, view.teams.A);
       setText(nameB, view.teams.B);
-      for (const [team, num] of [['A', numA], ['B', numB]]) {
-        const value = formatNumber(view.formatPoints[team]);
-        if (num.textContent !== value) {
-          const hadValue = num.textContent !== '';
-          setText(num, value);
-          if (animate && hadValue) replay(num, 'is-bumped');
+      clearTimeout(timer);
+      const apply = () => {
+        for (const [team, num] of [['A', numA], ['B', numB]]) {
+          const value = formatNumber(view.formatPoints[team]);
+          if (num.textContent !== value) {
+            const hadValue = num.textContent !== '';
+            setText(num, value);
+            if (animate && hadValue) replay(num, 'is-bumped');
+          }
         }
-      }
+      };
+      if (animate && delay > 0) timer = setTimeout(apply, delay);
+      else apply();
     },
   };
 }

@@ -1,14 +1,15 @@
-// Szenen der Beamer-Ansicht. Jede Szene: { el, update(view, info), destroy() }
+// Scenes of the TV view. Each scene: { el, update(view, info), destroy() }
 // info = { animate, entering, prev }
-//   animate  – Änderung kam live durch eine Aktion (nicht durch Neuladen/Rückgängig)
-//   entering – Szene wurde gerade neu aufgebaut
-//   prev     – vorherige Ansicht (oder null)
+//   animate  – the change came live from an action (not from a reload/undo)
+//   entering – the scene was just built
+//   prev     – previous view (or null)
 import { fitText, formatNumber, h, setText } from '../core/dom.js';
 import { formatClient } from '../core/formats.js';
 import { createLowerThird, createScorebug } from './parts.js';
 import { createSummaryScene } from './summary.js';
 
 export function sceneKey(view) {
+  if (view.halfTime) return 'halftime';
   switch (view.phase) {
     case 'intro':
     case 'play':
@@ -21,6 +22,7 @@ export function sceneKey(view) {
 }
 
 export function createScene(view, ctx) {
+  if (view.halfTime) return createLobbyScene(ctx, { halfTime: true });
   switch (view.phase) {
     case 'intro':
       return createIntroScene(ctx);
@@ -36,9 +38,10 @@ export function createScene(view, ctx) {
 const testbars = () =>
   h('div', { class: 'testbars', 'aria-hidden': 'true' }, Array.from({ length: 7 }, () => h('span')));
 
-// ------------------------------------------------------------ Übersicht
+// ------------------------------------------------------------ Overview
 
-function createLobbyScene(ctx) {
+// Overview between games – and, with { halfTime: true }, the half-time break screen
+function createLobbyScene(ctx, { halfTime = false } = {}) {
   const kicker = h('div', { class: 'lobby-kicker label' });
   const nameA = h('div', { class: 'lobby-team-name display' });
   const nameB = h('div', { class: 'lobby-team-name display' });
@@ -50,13 +53,17 @@ function createLobbyScene(ctx) {
 
   const el = h(
     'div',
-    { class: 'scene scene-lobby' },
+    { class: `scene scene-lobby${halfTime ? ' is-half-time' : ''}` },
     h(
       'div',
       { class: 'lobby-head' },
-      h('h1', { class: 'lobby-title display' }, ctx.config.title || 'Quiz Night'),
+      h('h1', { class: 'lobby-title display' }, halfTime ? 'Half-Time Break' : ctx.config.title || 'Quiz Night'),
       testbars(),
-      ctx.config.subtitle ? h('div', { class: 'lobby-sub label' }, ctx.config.subtitle) : null,
+      halfTime
+        ? h('div', { class: 'lobby-sub label' }, ctx.config.title || 'Quiz Night')
+        : ctx.config.subtitle
+          ? h('div', { class: 'lobby-sub label' }, ctx.config.subtitle)
+          : null,
     ),
     h(
       'div',
@@ -77,19 +84,20 @@ function createLobbyScene(ctx) {
     el,
     update(view) {
       const played = view.chapters.some((c) => c.done);
-      setText(kicker, played ? 'Gesamtstand' : 'Die Teams');
+      const allPlayed = view.chapters.every((c) => c.done);
+      setText(kicker, allPlayed ? 'Final standings' : played || halfTime ? 'Standings' : 'The teams');
       setText(nameA, view.teams.A);
       setText(nameB, view.teams.B);
       setText(totalA, formatNumber(view.totalPoints.A));
       setText(totalB, formatNumber(view.totalPoints.B));
       if (view.next) {
-        setText(nextName, `Als Nächstes · ${view.next.name}`);
+        setText(nextName, `Up next · Game ${String(view.next.number).padStart(2, '0')} · ${view.next.name}`);
         nextSwatch.style.background = view.next.color;
         next.hidden = false;
       } else {
-        // Nur zeigen, wenn wirklich jedes Format der Kapitelleiste gespielt ist
-        next.hidden = !view.chapters.every((c) => c.done);
-        setText(nextName, 'Alle Formate gespielt');
+        // Only show when really every game of the chapter bar has been played
+        next.hidden = !allPlayed;
+        setText(nextName, 'All games played');
         nextSwatch.style.background = 'var(--red)';
       }
     },
@@ -98,29 +106,37 @@ function createLobbyScene(ctx) {
 
 // ------------------------------------------------------------ Intro
 
+// "GAME 01", the name large, below it the two rule lines from the content file
 function createIntroScene() {
   const kicker = h('div', { class: 'intro-kicker label' });
   const name = h('h1', { class: 'intro-name display' });
   const bar = h('div', { class: 'intro-bar' });
-  const el = h('div', { class: 'scene scene-intro' }, kicker, name, bar);
+  const rules = h('div', { class: 'intro-rules' });
+  const el = h('div', { class: 'scene scene-intro' }, kicker, name, bar, rules);
 
   return {
     el,
     update(view, { entering, animate }) {
       el.style.setProperty('--fc', view.current.color);
-      setText(kicker, `Format ${view.current.number} von ${view.current.count}`);
+      setText(kicker, `Game ${String(view.current.number).padStart(2, '0')}`);
       if (name.textContent !== view.current.name) {
         setText(name, view.current.name);
-        const fit = () => fitText(name, { max: 210, min: 80, maxHeight: 420 });
+        const fit = () => fitText(name, { max: 200, min: 80, maxHeight: 380 });
         fit();
         document.fonts?.ready.then(fit);
       }
+      const lines = view.current.rules ?? [];
+      if (rules.dataset.lines !== lines.join('\n')) {
+        rules.dataset.lines = lines.join('\n');
+        rules.replaceChildren(...lines.map((line) => h('p', { class: 'intro-rule' }, line)));
+      }
+      rules.hidden = lines.length === 0;
       if (entering) el.classList.toggle('is-animated', animate);
     },
   };
 }
 
-// ------------------------------------------------------------ Format läuft
+// ------------------------------------------------------------ Game running
 
 function createPlayScene(view, ctx) {
   const client = formatClient(view.current.id);
@@ -131,14 +147,15 @@ function createPlayScene(view, ctx) {
   el.style.setProperty('--fc', view.current.color);
 
   const inner = client?.mountScreen ? client.mountScreen(content, ctx) : null;
-  if (!inner) content.append(h('div', { class: 'play-missing label' }, `${view.current.name}: keine Beamer-Ansicht`));
+  if (!inner) content.append(h('div', { class: 'play-missing label' }, `${view.current.name}: no TV view`));
 
   return {
     el,
     update(v, info) {
       const sub = client?.lowerThird ? client.lowerThird(v.format, v) : null;
       lowerThird.update(v, sub, { entrance: info.entering && info.animate, animate: info.animate });
-      scorebug.update(v, info);
+      const prevFormat = info.prev?.phase === 'play' && info.prev.current?.id === v.current.id ? info.prev.format : null;
+      scorebug.update(v, { ...info, delay: client?.scoreDelay?.(v.format, prevFormat) ?? 0 });
       inner?.update(v.format, v, info);
     },
     destroy() {

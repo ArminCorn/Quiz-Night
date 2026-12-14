@@ -1,6 +1,6 @@
-// Beamer-Ansicht (/screen): zeigt die Show, keinerlei Bedienelemente.
-//   Doppelklick  → Vollbild an/aus (alternativ F11)
-//   ?preview=1   → Vorschau im Gamemaster-Fenster (ohne Ton)
+// TV view (/screen): shows the show, no controls at all.
+//   Double click → full screen on/off (or F11)
+//   ?preview=1   → preview inside the host window (no sound)
 import '../styles/base.css';
 import './screen.css';
 import { connect } from '../core/connection.js';
@@ -27,7 +27,7 @@ async function start() {
 
   const chapters = createChapters();
   const layer = h('div', { class: 'scene-layer' });
-  const offline = h('div', { class: 'offline label', hidden: true }, 'Verbindung zum Server getrennt …');
+  const offline = h('div', { class: 'offline label', hidden: true }, 'Connection to the server lost …');
   stage.append(chapters.el, layer, h('div', { class: 'scanlines', 'aria-hidden': 'true' }), offline);
 
   const ctx = { config, preview };
@@ -35,7 +35,7 @@ async function start() {
   let prev = null;
   let offlineTimer = null;
 
-  // Buzzer als Rückfallebene mitlesen (nicht in der Vorschau im Gamemaster-Fenster)
+  // Also read the buzzers as a fallback (not in the preview inside the host window)
   const gamepads = preview ? null : createGamepadReader({ onTeam: (team) => conn.send('core', 'buzz', { team, source: 'gamepad-beamer' }) });
 
   const conn = connect('screen', {
@@ -83,7 +83,7 @@ async function start() {
       else document.documentElement.requestFullscreen?.().catch(() => {});
     });
 
-    // Mauszeiger nach kurzer Zeit ausblenden
+    // Hide the mouse pointer after a short time
     let cursorTimer;
     const wake = () => {
       document.body.classList.remove('hide-cursor');

@@ -1,4 +1,4 @@
-// Tests für das Buzzer-Modul im Kern und die gespeicherte Zuordnung.
+// Tests for the buzzer module in the core and the saved mapping.
 import assert from 'node:assert/strict';
 import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -8,7 +8,7 @@ import { createEngine, createInitialState } from '../server/engine.js';
 import { createSettingsStore } from '../server/settings.js';
 import { createStore } from '../server/store.js';
 
-// Mini-Format: "open" gibt frei, onBuzz merkt sich, wer gebuzzert hat.
+// Mini game: "open" opens the buzzers, onBuzz remembers who buzzed.
 const probe = {
   init: () => ({ buzzed: [] }),
   actions: {
@@ -30,7 +30,7 @@ const registry = {
   module: () => probe,
   loadContent: () => null,
 };
-const config = { teams: { A: 'Rot', B: 'Blau' } };
+const config = { teams: { A: 'Red', B: 'Blue' } };
 
 function setup() {
   const engine = createEngine(registry);
@@ -45,7 +45,7 @@ function setup() {
   return { engine, run, get: () => s };
 }
 
-test('Buzz ohne Freigabe wird still ignoriert', () => {
+test('A buzz without an open buzzer is silently ignored', () => {
   const { run, get } = setup();
   const r = run('core', 'buzz', { team: 'A', source: 'key' });
   assert.equal(r.changed, false);
@@ -53,22 +53,22 @@ test('Buzz ohne Freigabe wird still ignoriert', () => {
   assert.deepEqual(get().formatState.buzzed, []);
 });
 
-test('Erster gültiger Buzz sperrt alle weiteren und meldet ans Format', () => {
+test('The first valid buzz locks all others and reports to the game', () => {
   const { run, get } = setup();
   run('format', 'open', { teams: ['A', 'B'] });
   const r = run('core', 'buzz', { team: 'B', source: 'gamepad' });
   assert.equal(r.changed, true);
   assert.deepEqual(r.effects, [{ sound: 'buzz' }, { buzz: 'B' }]);
-  assert.equal(r.label, 'Buzz: Blau');
+  assert.equal(r.label, 'Buzz: Blue');
   assert.deepEqual(get().buzzer, { open: { A: false, B: false }, winner: 'B' });
   assert.deepEqual(get().formatState.buzzed, ['B']);
-  // Zweiter Buzz (auch das andere Team) wird ignoriert
+  // Second buzz (also the other team) is ignored
   assert.equal(run('core', 'buzz', { team: 'A' }).changed, false);
   assert.equal(run('core', 'buzz', { team: 'B' }).changed, false);
   assert.deepEqual(get().formatState.buzzed, ['B']);
 });
 
-test('Freigabe nur für ein Team', () => {
+test('Open for one team only', () => {
   const { run, get } = setup();
   run('format', 'open', { teams: ['A'] });
   assert.equal(run('core', 'buzz', { team: 'B' }).changed, false);
@@ -76,7 +76,7 @@ test('Freigabe nur für ein Team', () => {
   assert.equal(get().buzzer.winner, 'A');
 });
 
-test('Sperren, Formatende und Übersicht schließen den Buzzer', () => {
+test('Lock, end of game and overview close the buzzer', () => {
   const { run, get } = setup();
   run('format', 'open', { teams: ['A', 'B'] });
   run('format', 'lock');
@@ -86,7 +86,7 @@ test('Sperren, Formatende und Übersicht schließen den Buzzer', () => {
   assert.deepEqual(get().buzzer, { open: { A: false, B: false }, winner: null });
 });
 
-test('Buzz in der Ansicht und rückgängig machbar', () => {
+test('Buzz is in the view and can be undone', () => {
   const dir = mkdtempSync(join(tmpdir(), 'quiz-buzz-'));
   try {
     const engine = createEngine(registry);
@@ -105,23 +105,23 @@ test('Buzz in der Ansicht und rückgängig machbar', () => {
   }
 });
 
-test('Einstellungen: Standard-Tasten, Zuordnung speichern, ungültige ablehnen', () => {
+test('Settings: default keys, save mapping, reject invalid', () => {
   const dir = mkdtempSync(join(tmpdir(), 'quiz-set-'));
   try {
     let st = createSettingsStore({ dataDir: dir, config: {} });
     assert.deepEqual(st.get().buzzer.keys, { A: 'a', B: 'l' });
     st.updateBuzzer({ gamepad: { A: { pad: 0, button: 2, name: 'Encoder' }, B: { pad: 0, button: 5 } } });
     st.updateBuzzer({ keys: { A: 'Q', B: 'p' } });
-    st = createSettingsStore({ dataDir: dir, config: {} }); // neu laden
+    st = createSettingsStore({ dataDir: dir, config: {} }); // load again
     assert.deepEqual(st.get().buzzer.gamepad.A, { pad: 0, button: 2, name: 'Encoder' });
     assert.deepEqual(st.get().buzzer.keys, { A: 'q', B: 'p' });
     assert.ok(JSON.parse(readFileSync(join(dir, 'settings.json'), 'utf8')).buzzer);
-    assert.throws(() => st.updateBuzzer({ keys: { A: 'q', B: 'q' } }), /dieselbe Taste/);
+    assert.throws(() => st.updateBuzzer({ keys: { A: 'q', B: 'q' } }), /same key/);
     assert.throws(() => st.updateBuzzer({ keys: { A: ' ', B: 'p' } }));
     assert.throws(() => st.updateBuzzer({ keys: { A: 'z', B: 'p' } }));
-    assert.throws(() => st.updateBuzzer({ gamepad: { A: { pad: 0, button: 5 }, B: { pad: 0, button: 5 } } }), /denselben/);
+    assert.throws(() => st.updateBuzzer({ gamepad: { A: { pad: 0, button: 5 }, B: { pad: 0, button: 5 } } }), /same gamepad button/);
     assert.throws(() => st.updateBuzzer({ gamepad: { A: { pad: -1, button: 1 } } }));
-    assert.deepEqual(st.get().buzzer.keys, { A: 'q', B: 'p' }, 'ungültige Änderung ändert nichts');
+    assert.deepEqual(st.get().buzzer.keys, { A: 'q', B: 'p' }, 'an invalid change changes nothing');
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }

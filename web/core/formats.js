@@ -1,5 +1,5 @@
-// Lädt automatisch alle Formate, die einen Ordner formats/<id>/client.js haben.
-// Kein Eintrag im Kern nötig – Vite findet die Dateien beim Build selbst.
+// Automatically loads every game that has a folder formats/<id>/client.js.
+// No entry in the core needed – Vite finds the files itself when building.
 
 const modules = import.meta.glob('../../formats/*/client.js', { eager: true, import: 'default' });
 
@@ -9,17 +9,17 @@ for (const [path, mod] of Object.entries(modules)) {
   clients[id] = mod;
 }
 
-/** Client-Modul eines Formats (oder null). */
+/** Client module of a game (or null). */
 export function formatClient(id) {
   return (id && clients[id]) || null;
 }
 
-/** Beschriftung auflösen: Text oder Funktion(view) → Text */
+/** Resolve a label: text or function(view) → text */
 export function resolveLabel(label, view) {
   return typeof label === 'function' ? label(view) : label;
 }
 
-/** Alle Client-Module (id → Modul), z. B. um Tastenkonflikte zu prüfen. */
+/** All client modules (id → module), e.g. to check for key conflicts. */
 export function allFormatClients() {
   return { ...clients };
 }

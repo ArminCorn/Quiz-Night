@@ -1,613 +1,461 @@
 # Quiz Night
 
-> **Der Abend läuft komplett offline: WLAN darf aus sein, Internet wird nicht gebraucht.**
-> Alles läuft auf **einem** Laptop. Beamer-Fenster und Gamemaster-Fenster werden beide dort geöffnet. Kein anderes Gerät im Netzwerk, keine Handys. Der Server ist nur über `localhost` erreichbar. Internet braucht man einmalig für `git clone` und `npm install`.
+> **The evening runs completely offline: Wi-Fi may be off, no internet is needed.**
+> Everything runs on **one** laptop. The TV window (`/screen`) and the host window (`/host`) are both opened there. No other devices, no phones. The server is only reachable via `localhost`. Internet is only needed once, for `git clone` and `npm install`.
 
-Lokale Gameshow-Website für den Quiz-Abend am 18.12.2026. Ein Beamer zeigt die Show, der Gamemaster steuert sie vom Laptop aus.
+Local game-show website for the quiz night on 18 December 2026. **2 Teams. 6 Games. 1 Winner.**
+A TV shows the show, the host controls it from the laptop.
 
 ---
 
-## Schnellstart auf dem Laptop
+## Quick start on the laptop (Windows, PowerShell)
 
-### Einmalig: einrichten
+### Once: set up
 
-1. **Node.js installieren.** Auf <https://nodejs.org> die Version **LTS** herunterladen und installieren (Standard-Einstellungen genügen).
-   Prüfen im Terminal (Mac: „Terminal“, Windows: „PowerShell“):
+1. **Install Node.js:** download the **LTS** version from <https://nodejs.org> and install it (default settings are fine).
+2. **Install Git:** <https://git-scm.com/download/win> (default settings), or in PowerShell:
+   ```
+   winget install --id Git.Git -e
+   ```
+   **Then close PowerShell and open it again**, otherwise `git` is not found.
+3. **Check** in a new PowerShell window:
    ```
    node --version
+   git --version
    ```
-   Es muss eine Zahl ab `v22` erscheinen.
-2. **Git installieren**, falls nicht vorhanden: <https://git-scm.com> (Mac: wird beim ersten `git`-Befehl automatisch angeboten).
-3. **Repository klonen** (einmalig, z. B. in den Ordner „Dokumente“):
+   Node must show `v22` or higher.
+4. **Allow npm scripts once** (PowerShell otherwise blocks `npm` with "running scripts is disabled on this system"):
    ```
-   cd ~/Documents
+   Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
+   ```
+   Confirm with `Y`. If you don't want to change this, type `npm.cmd` instead of `npm` everywhere (e.g. `npm.cmd start`).
+5. **Get the project:**
+   ```
+   cd ~\Documents
    git clone https://github.com/ArminCorn/Quiz-Night.git
    cd Quiz-Night
    npm install
    ```
-   `npm install` braucht einmal Internet. Danach läuft alles offline.
+   GitHub may ask you to sign in (private repository). If the folder already exists ("destination path 'Quiz-Night' already exists"), don't clone again – see "Updates" below.
 
-### Am Abend: starten
-
-1. Terminal öffnen und in den Ordner wechseln:
-   ```
-   cd ~/Documents/Quiz-Night
-   npm start
-   ```
-   Im Terminal erscheinen die Adressen. Das Terminal-Fenster **offen lassen**. Schließen = Server aus.
-   Der Server ist nur auf diesem Laptop erreichbar. Eine Firewall-Abfrage von Windows oder macOS erscheint deshalb normalerweise nicht. Falls doch: „Abbrechen“ ist richtig, es wird kein Netzwerkzugriff gebraucht.
-2. **Bildschirm erweitern** (nicht spiegeln):
-   - Windows: `Windows-Taste + P` → „Erweitern“
-   - Mac: Systemeinstellungen → Displays → Beamer als „Erweiterter Bildschirm“ (nicht „Synchronisieren“)
-3. **Gamemaster-Fenster** auf dem Laptop öffnen: <http://localhost:3000/host> (am besten Chrome oder Edge).
-4. **Beamer-Fenster** öffnen: im Gamemaster-Fenster oben auf **„Beamer-Fenster öffnen“** klicken (oder <http://localhost:3000/screen> in einem neuen Fenster öffnen).
-5. Das Beamer-Fenster auf den Beamer-Bildschirm ziehen und **Vollbild** schalten: **Doppelklick** ins Bild (alternativ `F11`, Mac: `Ctrl + Cmd + F`).
-6. **Einmal ins Beamer-Fenster klicken**, damit der Browser Sounds erlaubt. Danach zurück ins Gamemaster-Fenster klicken. Die Tasten wirken nur dort.
-
-Tipp: Energiesparen/Bildschirmsperre am Laptop für den Abend ausschalten.
-
-### Updates holen
+### Updates
 
 ```
-cd ~/Documents/Quiz-Night
+cd ~\Documents\Quiz-Night
 git pull
 npm install
 npm start
 ```
 
-`npm start` baut die Oberfläche jedes Mal frisch, Updates sind also sofort aktiv. Der Spielstand in `data/` bleibt bei Updates erhalten.
+`npm start` rebuilds the interface every time, so updates are active immediately. The game state in `data\` is kept.
+
+### On the evening: start
+
+```
+cd ~\Documents\Quiz-Night
+npm start
+```
+
+The addresses appear in PowerShell. **Keep this window open** – closing it stops the server. Stop with `Ctrl + C`.
+
+1. Open the **host window** on the laptop in Chrome or Edge: <http://localhost:3000/host>
+2. Click **"Open TV window"** at the top (or open <http://localhost:3000/screen> in a new window).
+3. Click once into the **host window** – the keys only work there.
+
+### Connecting the TV
+
+1. Connect the TV via HDMI. `Windows key + P` → **"Extend"** (not "Duplicate").
+2. Drag the TV window onto the TV and press **`F11`** (or double-click into the picture) for full screen.
+3. On the TV, choose the picture mode **"PC"** or **"Game"** and switch **overscan off** (often called "Just Scan", "Screen Fit", "Full Pixel" or "16:9 Original"). The important parts of the picture stay inside a 5 % safe area anyway, so nothing important is cut off even with overscan.
+4. **Choose the audio output deliberately:** click the speaker icon in the taskbar → pick the TV (HDMI) or the laptop speakers. Then click once into the TV window so the browser allows sound.
+5. Turn off sleep / screen lock on the laptop for the evening.
+
+The picture is 16:9 and scales cleanly from 1920×1080 to 3840×2160 (Windows scaling 100 to 200 %).
 
 ---
 
-## Bedienung
+## Running order of the evening
 
-### Tastaturkürzel (im Gamemaster-Fenster)
-
-| Taste        | Kategorien            | Länderraten                                   |
-|--------------|-----------------------|-----------------------------------------------|
-| `Leertaste`  | Nächster Schritt      | Nächste Etappe / ohne Treffer auflösen / weiter |
-| `1` / `2`    | Punkt für Team A / B  | Buzz manuell für Team A / B (falls die Hardware ausfällt) |
-| `R` / `F`    | –                     | Antwort richtig / falsch                      |
-| `A` / `L`    | –                     | Tastatur-Buzzer Team A / B (Ersatz für die echten Buzzer, änderbar) |
-| `Z`          | Rückgängig            | Rückgängig                                    |
-
-- `Leertaste` macht immer den Schritt, der oben unter „Nächster Schritt“ steht. `Z` nimmt die letzte Aktion zurück, beliebig oft hintereinander.
-- Die Legende im Gamemaster-Fenster zeigt immer die gerade gültigen Tasten. Alles geht auch per Klick.
-- In Eingabefeldern und mit `Strg`/`Cmd` wirken die Kürzel nicht (`Strg + R` lädt also weiterhin neu).
-
-### Ablauf des Abends
-
-```
-Übersicht ──Leertaste──▶ Intro (Formatname groß)
-          ──Leertaste──▶ Format läuft (Bauchbinde + Formatpunkte)
-          ── … ───────▶ Format endet
-          ──────────────▶ Formatsieger-Screen (wer hat gewonnen, mit Formatpunkten)
-          ──Leertaste──▶ Zwischenstand (Gesamtstand + Globalpunkte daneben)
-          ──Leertaste──▶ Globalpunkte wandern in den Gesamtstand (Zahlen zählen hoch)
-          ──Leertaste──▶ Übersicht mit Gesamtstand und „Als Nächstes“
-```
-
-- **Formatpunkte** zählt jedes Format nach seinen eigenen Regeln. Sie stehen während des Formats unten rechts auf dem Beamer.
-- **Globalpunkte:** Wer ein Format mit mehr Formatpunkten gewinnt, bekommt Globalpunkte, der Verlierer 0. Bei Gleichstand bekommen beide den vollen Wert. Wie viele, steht in `config.json` unter `globalpunkte` (siehe unten). Die Werte sind noch Platzhalter (10).
-- **Gesamtpunkte** sind die Summe der Globalpunkte über den Abend. Sie erscheinen im Zwischenstand und in der Übersicht.
-- **Korrekturen:** Im Gamemaster-Fenster unter „Punkte“ mit `−` und `+` (Formatpunkte während eines Formats, Gesamtpunkte jederzeit).
-- **Format vorzeitig beenden:** Knopf „Format beenden“ (mit Rückfrage).
-- **Anderes Format starten:** In der Übersicht rechts im „Ablauf des Abends“ auf „Starten“.
-- **Teamnamen:** In der Übersicht im Gamemaster-Fenster ändern (oder vorab in `config.json`).
-
-### Format „Kategorien“
-
-1. Leertaste: Die nächste Kategorie erscheint groß auf dem Beamer.
-2. Die Teams nennen abwechselnd Begriffe. Zeit und Zugwechsel regelst du mündlich (bewusst kein Timer, keine Anzeige, wer dran ist).
-3. `1` oder `2`: Das Gewinnerteam holt den Punkt. Der Beamer blendet „Team X holt den Punkt“ ein.
-   Passt eine Kategorie nicht: „Ohne Punkt weiter“.
-4. Leertaste: nächste Kategorie. Nach der letzten Kategorie beendet die Leertaste das Format → Formatsieger → Zwischenstand.
-
-Das Gamemaster-Fenster zeigt die aktuelle und die **nächste** Kategorie. Der Beamer kennt die nächste nicht.
-
-### Format „Länderraten“
-
-Pro Land werden vier Etappen nacheinander aufgedeckt und bleiben sichtbar. Je früher ein Team das Land errät, desto mehr Formatpunkte:
-
-| Etappe | Inhalt | Punkte |
+| # | Game | Global points for the winner |
 |---|---|---|
-| 1 | Flaggenfarben (gleich große Felder, nach Helligkeit sortiert, ohne Anordnung) | 100 |
-| 2 | Kontinent (Name + Weltkarte, nur der Kontinent hervorgehoben) | 75 |
-| 3 | Länderumriss | 55 |
-| 4 | Individueller Tipp | 40 |
+| 1 | Last One Talking | 1 |
+| 2 | Countrivia | 2 |
+| 3 | Jam Session | 3 |
+| – | **Half-Time Break** (about 15 minutes) | – |
+| 4 | Board Meeting | 4 |
+| 5 | Same Frequency | 5 |
+| 6 | Survey Says | 6 |
 
-Kein Treffer nach Etappe 4: 0 Punkte. Falsche Antworten kosten nichts. Die Punktwerte stehen in `formats/laender/content.json` (`"punkte"`).
+Jam Session, Board Meeting, Same Frequency and Survey Says are **not built yet**: they appear in the chapter bar and are marked "not built yet" in the host; they cannot be started.
 
-**Ablauf einer Runde**
-1. `Leertaste`: Etappe 1 erscheint, beide Buzzer sind frei. Der Beamer zeigt, wie viele Punkte im Spiel sind.
-2. Ein Team buzzert. Der Beamer zeigt es groß („Team A antwortet“), alle Buzzer sind gesperrt. Das Team antwortet mündlich.
-3. Bewerten:
-   - `R` richtig: Das Team bekommt die Punkte der aktuellen Etappe, dann folgt sofort die Auflösung.
-   - `F` falsch: Dieses Team ist für diese Etappe gesperrt, nur das andere Team darf noch buzzern.
-4. Jedes Team buzzert höchstens einmal pro Etappe. Mit `Leertaste` deckst du jederzeit die nächste Etappe auf, auch wenn niemand gebuzzert hat. Dann sind beide wieder frei. Solange ein Team antwortet, ist die Leertaste gesperrt (erst `R` oder `F`).
-5. Nach Etappe 4 ohne Treffer: `Leertaste` löst ohne Punkte auf. Vorzeitig geht das mit „Ohne Treffer auflösen“.
-6. **Auflösung:** Ländername groß, Flagge, Umriss und wer in welcher Etappe wie viele Punkte bekam, oder „Niemand hat das Land erraten“. `Leertaste` → nächstes Land.
-7. Nach dem letzten Land: `Leertaste` → Formatsieger → Zwischenstand.
+**Flow of every game:**
 
-Ländername und vollständige Flagge erreichen das Beamer-Fenster **nie vor der Auflösung**. Das Gamemaster-Fenster zeigt sie die ganze Zeit, dazu alle Etappen (die nächste als Vorschau), den Buzzer-Status beider Teams und die Formatpunkte. Mit „Beispiel“ markierte Länder sind die mitgelieferten Beispiele. Unvollständige Einträge werden übersprungen und oben als Warnung aufgelistet.
+```
+Overview ──Space──▶ Intro (GAME 01, name, two rule lines)
+         ──Space──▶ Game running (lower third + game points)
+         ── … ────▶ Game ends
+                    Game winner screen (game points)
+         ──Space──▶ Standings (overall + global points)
+         ──Space──▶ Global points count up
+         ──Space──▶ Overview (standings, "Up next")
+```
 
-### Buzzer einrichten und testen
+- **Game points** are counted by each game according to its own rules and shown bottom right on the TV.
+- **Global points:** the team with more game points wins the game and gets the game's global points (game n gives n). On a **tie, both teams** get them. A tie in the final standings is allowed – there is no tie-breaker.
+- **Corrections:** in the host under "Points" with `−` and `+` (game points while a game is running, total points any time).
+- **End a game early:** button "End game" (with confirmation).
+- **Start a different game:** in the overview, "Start" in the running order on the right.
+- **Team names:** in the overview in the host (or beforehand in `config.json`).
 
-Die Buzzer (Arcade-Knöpfe an einem USB-Encoder) erscheinen im Browser als **ein Gamepad mit mehreren Knöpfen**.
+### Half-Time Break
 
-1. Encoder einstecken, Gamemaster-Fenster öffnen, oben auf **„Buzzer“** klicken.
-2. Einen beliebigen Buzzer drücken. Erst danach meldet der Browser das Gerät (Schutzregel der Browser). Unter „Gamepads (live)“ leuchtet der gedrückte Knopf.
-3. Bei Team A auf **„Knopf zuordnen“** klicken und den Buzzer von Team A drücken. Dasselbe für Team B.
-4. Jeden Buzzer einmal drücken: Die Testlampe des richtigen Teams muss aufleuchten.
-5. Optional: Tasten für den Tastatur-Ersatz ändern (Standard `A` und `L`). Belegte Tasten wie `Z`, `R`, `F`, `1`, `2` werden abgelehnt.
-6. **„Fertig“** oder `Esc`.
+- After the standings of **game 3**, Space automatically shows the **Half-Time Break** screen with the current standings. Space ends it.
+- The button **"Half-time break"** at the top of the host opens and closes it **at any time** (also mid-game – the game then continues exactly where it was). As long as Jam Session isn't built, use this button.
+- During the break, buzzers and game keys are paused.
 
-- Die Zuordnung steht in `data/settings.json`. Sie überlebt Neustarts und „Neues Spiel“.
-- Solange der Testscreen offen ist, zählen Buzzes **nicht** im Spiel.
-- **Ausfall der Hardware:** Tastatur-Buzzer (`A`/`L`, z. B. auf einer zweiten Tastatur für die Teams) oder manuell durch den Gamemaster (`1`/`2`).
-- Ein Buzz zählt nur, wenn das Format den Buzzer gerade freigegeben hat. Sonst wird er still ignoriert. Der erste gültige Buzz sperrt sofort alle weiteren.
-- **Wo werden die Buzzer gelesen?** Im Gamemaster-Fenster, das am Abend den Fokus hat, und zusätzlich im Beamer-Fenster als Rückfallebene. Je nach Browser und Betriebssystem bekommt manchmal nur ein Fenster die Gamepad-Daten. So kommt der Buzz trotzdem an. Doppelte Meldungen ergeben nur einen Buzz. Das Beamer-Fenster darf nichts anderes steuern als buzzern.
-- Drücken beide Teams im selben Abfragetakt des Browsers (etwa 16 ms), entscheidet das Los.
-- Die Gamepad-API funktioniert nur auf „sicheren“ Seiten. `http://localhost` gehört dazu, deshalb bitte genau diese Adresse benutzen.
+### Keyboard shortcuts (host window)
 
-### Absturzsicherheit
+| Key | Last One Talking | Countrivia |
+|---|---|---|
+| `Space` | next step | next clue / reveal without a hit / next country |
+| `Enter` | enter the points (Enter → Team B → save) | – |
+| `R` / `F` | – | answer right / wrong |
+| `1` / `2` | – | manual buzz for Team A / B (if the hardware fails) |
+| `A` / `L` | – | keyboard buzzer Team A / B (changeable) |
+| `Z` | undo | undo |
 
-- Der Spielstand wird nach **jeder** Aktion in `data/state.json` gespeichert.
-- Fenster neu laden, Browser abgestürzt, Server neu gestartet: Beim Start wird der letzte Stand wiederhergestellt, inklusive Rückgängig-Verlauf.
-- Fällt der Server aus, verbinden sich beide Fenster automatisch neu, sobald er wieder läuft (`npm start`).
-- **„Neues Spiel“** (oben rechts im Gamemaster-Fenster) setzt alles zurück (mit Rückfrage). Die Teamnamen bleiben. Der alte Stand wird als `data/state.backup-<Datum>.json` aufgehoben.
+- `Space` always does what is shown under **"Next step"** at the top of the host. `Z` undoes the last action, as often as you like.
+- The legend in the host always shows the keys that currently apply. Everything also works by clicking.
+- Keys do nothing while an input field has the focus, and not with `Ctrl`/`Cmd` (so `Ctrl + R` still reloads).
 
 ---
 
-## Inhalte pflegen
+## Game 1: Last One Talking
 
-### Kategorien
+**Rules:** the teams take turns naming things that fit the category. +1 point per valid answer. Whoever repeats an answer or takes too long is out for this category (no penalty); the other team keeps collecting alone. **You count along** – the TV has no live counter, no timer and does not show whose turn it is. The winner is the team with more points over all 10 categories.
 
-Datei: `formats/kategorien/content.json`. Die Reihenfolge in der Datei ist die Spielreihenfolge.
+1. `Space`: the next category appears large on the TV, below it the starting team ("Team A starts"). The starting team alternates: category 1 Team A, category 2 Team B, …
+2. Say the rules / the rule hint out loud – rule hints are only shown in the host.
+3. When the category is over: `Enter` → type the points for Team A → `Enter` → points for Team B → `Enter` saves. Empty field = 0, only whole numbers from 0.
+4. The TV shows "Team A +7 · Team B +5", then the score bottom right updates.
+5. `Space`: next category. After category 10, Space leads to the game winner and the standings.
+
+`Space` is blocked while the points of the current category are missing. Wrong entry? `Z` and enter again, or correct with `−`/`+`.
+
+## Game 2: Countrivia
+
+**Rules:** each country is revealed in four clues, which stay visible: **1 flag colors**, **2 continent**, **3 outline**, **4 hint**. A hit gives **100 · 75 · 55 · 40** points. Each team may buzz **once per clue**; wrong answers cost nothing. 20 countries.
+
+1. `Space`: clue 1 appears, both buzzers are open. The TV shows how many points are at stake.
+2. A team buzzes. The TV shows it large ("Team A is answering"), all buzzers lock. The team answers out loud.
+3. Judge: `R` right → the team gets the points of the current clue and the reveal follows immediately. `F` wrong → this team is locked for this clue, only the other team may still buzz.
+4. `Space` reveals the next clue at any time, even if nobody buzzed; both teams are open again. While a team is answering, Space is blocked (first `R` or `F`).
+5. After clue 4 without a hit: `Space` reveals with 0 points ("Reveal without a hit" also works earlier).
+6. **Reveal:** country name, flag, outline and who got how many points – or "Nobody guessed the country". `Space` → next country.
+
+The country name and the full flag never reach the TV before the reveal. The host shows them all the time, plus all clues (the next one as a preview), the buzzer status and the game points.
+
+**Content check:** in the host's running order, **"Check content"** next to Countrivia shows all 20 countries below each other – color swatches, outline, flag, continent and hint. Use it before the evening. It is never shown on the TV.
+
+---
+
+## Buzzers: set up and test
+
+The buzzers (arcade buttons on a USB encoder) appear in the browser as **one gamepad with several buttons**.
+
+1. Plug in the encoder, open the host window, click **"Buzzer"** at the top.
+2. Press any buzzer. Only then does the browser report the device (a browser safety rule). Under "Gamepads (live)" the pressed button lights up.
+3. Team A: **"Assign button"** → press Team A's buzzer. Same for Team B.
+4. Press each buzzer once: the right team's test lamp must light up.
+5. Optional: change the keys of the keyboard substitute (default `A` and `L`). Keys already in use (`Z`, `R`, `F`, `1`, `2`, …) are rejected.
+6. **"Done"** or `Esc`.
+
+- The mapping is stored in `data\settings.json` and survives restarts and "New game".
+- While the test screen is open, buzzes do **not** count in the game.
+- **If the hardware fails:** keyboard buzzers (`A`/`L`, e.g. on a second keyboard for the teams) or manually by the host (`1`/`2`).
+- A buzz only counts if the game has opened the buzzer; otherwise it is silently ignored. The first valid buzz locks all others immediately.
+- **Where are the buzzers read?** In the host window (it has the focus during the evening) and additionally in the TV window as a fallback, because depending on browser and system sometimes only one window gets the gamepad data. Duplicate reports result in only one buzz. The TV window can do nothing but buzz.
+- If both teams press within the same browser polling cycle (about 16 ms), a coin flip decides.
+- The Gamepad API only works on "secure" pages – `http://localhost` is one, so please use exactly this address.
+
+---
+
+## Crash safety
+
+- The game state is saved to `data\state.json` after **every** action.
+- Window reloaded, browser crashed, server restarted: on start the last state is restored, including the undo history.
+- If the server goes down, both windows reconnect automatically as soon as it runs again (`npm start`).
+- **"New game"** (top right in the host) resets everything (with confirmation). The team names stay; the old state is kept as `data\state.backup-<date>.json`.
+- A saved state from an older version or a broken file is kept as `data\state.unusable-<date>.json` and a new game starts.
+
+---
+
+## Content
+
+### Categories (Last One Talking)
+
+File: `formats\last-one-talking\content.json`. The order in the file is the order of play; all categories are played.
 
 ```json
 {
+  "introRules": ["Take turns naming things that fit the category.", "1 point per answer. Repeat one or take too long – you're out."],
   "categories": [
-    "Tiere im Zoo",
-    "Obstsorten",
-    { "title": "Hauptstädte Europas", "note": "Notiz nur für den Gamemaster" }
+    "Sports played with a ball",
+    { "title": "Cities with >3M population", "hostNote": "Metropolitan area counts" }
   ]
 }
 ```
 
-- Ein Eintrag ist entweder ein Text oder ein Objekt mit `title` und optional `note`.
-- Die mitgelieferten Einträge beginnen mit „Beispiel:“ und müssen ersetzt werden.
-- Änderungen greifen beim nächsten Start des Formats (kein Neustart nötig).
-- Achtung JSON: Texte in `"…"`, zwischen Einträgen ein Komma, nach dem letzten keins.
+- An entry is either a text or an object with `title` and optionally `hostNote` (rule hint, only in the host).
+- `introRules`: the two rule lines on the intro screen (every game has them in its content file).
+- Changes apply the next time the game starts (no restart needed).
+- JSON: texts in `"…"`, a comma between entries, none after the last one.
 
-### Länder (Länderraten)
+### Countries (Countrivia)
 
-**Neues Land anlegen** (einmal `npm install` vorher, danach offline):
+**Create a new country** (after `npm install`, works offline):
 
 ```
-npm run land -- DE
+npm run country -- DE
 ```
 
-Das Skript erzeugt aus dem ISO-Code (zwei Buchstaben, z. B. `FR`, `JP`, `BR`) alles außer dem Tipp:
-- **Flagge** `formats/laender/assets/flaggen/de.svg`
-- **Umriss** `…/umrisse/de.svg` (nur Kernterritorium) und `…/umrisse/de-voll.svg` (mit allen Gebieten)
-- **Eintrag** in `formats/laender/content.json` mit deutschem Namen, Kontinent-Vorschlag und Flaggenfarben. Er ersetzt den ersten `[LAND EINTRAGEN]`-Platzhalter oder wird hinten angehängt.
+From the ISO code (two letters, e.g. `FR`, `JP`, `BR`) the script creates everything except the hint:
+- the **flag** `formats\countrivia\assets\flags\de.svg`,
+- the **outline** `…\outlines\de.svg` (core territory only) and `…\outlines\de-full.svg` (all territories),
+- the **entry** in `formats\countrivia\content.json` with name, continent suggestion and flag colors. It replaces the first `[COUNTRY]` placeholder or is appended at the end.
 
-Danach von Hand:
-1. **Tipp eintragen:** `"tipp": "[TIPP EINTRAGEN]"` ersetzen. Bis dahin wird das Land im Spiel übersprungen (Warnung im Gamemaster-Fenster).
-2. **Farben prüfen:** Das Skript gibt die gefundenen Farben mit Flächenanteil aus. Es zählt die Pixel der gerenderten Flagge. Details unter 2 % (Wappen, Schrift) und Mischfarben an Kanten werden ignoriert, sehr ähnliche Töne zusammengefasst. Kleinere Farbflächen stehen als „zur Prüfung“ in der Ausgabe.
-   - Gehört so eine Farbe zur Flagge (z. B. das Weiß in Brasiliens Band), entweder in `"farben"` ergänzen oder neu erzeugen mit niedrigerer Schwelle: `npm run land -- BR --min 0.8`
-   - Die Reihenfolge der Farben in der JSON ist egal, der Beamer sortiert nach Helligkeit.
-3. **Kontinent prüfen:** Bei Grenzfällen (z. B. Russland, Türkei) meldet das Skript, welche Kontinente noch passen. Erlaubt: `Europa`, `Asien`, `Afrika`, `Nordamerika`, `Südamerika`, `Ozeanien`.
-4. **Name** bei Bedarf kürzen (z. B. „Vereinigte Staaten“ statt der amtlichen Form).
+Then by hand:
+1. **Enter the hint:** replace `"hint": "[HINT]"`. Until then the country is skipped in the game (warning in the host).
+2. **Check the colors:** the script prints the colors found with their share of the area. It counts the pixels of the rendered flag; details below 2 % (coats of arms, text) and blended edge colors are ignored, very similar shades are merged. Smaller color areas are listed "for checking".
+   - If such a color belongs to the flag, add it to `"colors"` or generate again with a lower threshold, e.g. `npm run country -- VE --min 0.8`.
+   - The order of the colors in the JSON doesn't matter – the TV sorts them by lightness.
+3. **Check the continent:** borderline cases (e.g. Russia, Turkey) are reported. Allowed: `Europe`, `Asia`, `Africa`, `North America`, `South America`, `Oceania`.
+4. **Check name and outline** in the host's **"Check content"**.
 
-Ein Eintrag in `content.json`:
+An entry in `content.json`:
 
 ```json
 {
   "iso": "JP",
   "name": "Japan",
-  "kontinent": "Asien",
-  "farben": ["#BC002D", "#FFFFFF"],
-  "umriss": "umrisse/jp.svg",
-  "flagge": "flaggen/jp.svg",
-  "tipp": "Heimat von Sushi, Shinkansen und Kirschblütenfesten.",
-  "nurKernterritorium": true,
-  "beispiel": false
+  "continent": "Asia",
+  "colors": ["#BC002D", "#FFFFFF"],
+  "outline": "outlines/jp.svg",
+  "flag": "flags/jp.svg",
+  "hint": "4th biggest economy in the world",
+  "coreTerritoryOnly": true,
+  "example": false
 }
 ```
 
-- `nurKernterritorium`: `true` zeigt nur das Kernterritorium. Weit entfernte Gebiete (mehr als 300 km vom Rest) fallen weg, z. B. bei Frankreich die Überseegebiete, bei den USA Alaska und Hawaii. `false` nimmt automatisch `…-voll.svg`. Wer die Grenze anders will: `npm run land -- NO --km 700`.
-- `beispiel`: `true` markiert das Land im Gamemaster-Fenster als Beispiel.
-- **Reihenfolge** in `"laender"` = Spielreihenfolge. Einträge mit `[LAND EINTRAGEN]`/`[TIPP EINTRAGEN]` oder fehlenden Dateien werden übersprungen.
-- Ein Land erneut mit dem Skript erzeugen: Flagge, Umriss und Farben werden neu geschrieben. Name, Kontinent, Tipp und die Schalter bleiben.
-- Die mitgelieferten Japan, Brasilien und Schweden sind Beispiele mit Beispiel-Tipps, die 7 übrigen Einträge Platzhalter.
-- Die Weltkarte (`assets/weltkarte.svg`) ist fertig. `npm run weltkarte` erzeugt sie bei Bedarf neu.
+- `coreTerritoryOnly`: `true` shows only the core territory – parts more than 300 km away from the rest are dropped (e.g. France's overseas territories). `false` uses `…-full.svg` automatically (Malaysia, because its two parts are further apart). Different distance: `npm run country -- NZ --km 200`.
+- Borders: internationally recognized borders. Morocco is cut back to 27°40′ N (without Western Sahara) by the script.
+- **Order** in `"countries"` = order of play. Entries with `[COUNTRY]`/`[HINT]` or missing files are skipped.
+- Running the script again for an existing country regenerates flag, outline and colors; name, continent, hint and the switches stay.
+- The world map (`assets\world-map.svg`) is ready; `npm run world-map` regenerates it if needed.
 
-### Allgemeine Einstellungen: `config.json`
+### Settings: `config.json`
 
 ```json
 {
   "title": "Quiz Night",
-  "subtitle": "18.12.2026",
+  "subtitle": "2 Teams. 6 Games. 1 Winner.",
   "teams": { "A": "Team A", "B": "Team B" },
-  "formatOrder": ["kategorien", "quiz", "laender", "wavelength", "bluff", "familyfeud"],
-  "globalpunkte": { "sieger": 10, "formate": {} },
+  "gameOrder": ["last-one-talking", "countrivia", "jam-session", "board-meeting", "same-frequency", "survey-says"],
+  "halfTimeAfterGame": 3,
+  "globalPoints": { "last-one-talking": 1, "countrivia": 2, "jam-session": 3, "board-meeting": 4, "same-frequency": 5, "survey-says": 6 },
   "buzzer": { "keys": { "A": "a", "B": "l" } },
   "port": 3000
 }
 ```
 
-- `globalpunkte.sieger`: Globalpunkte für den Formatsieger (bei Gleichstand für beide). **Platzhalter**, der echte Wert steht noch nicht fest.
-- `globalpunkte.formate`: abweichender Wert für einzelne Formate, z. B. `{ "familyfeud": 20 }`.
-- `buzzer.keys`: Standardtasten für den Tastatur-Ersatz. Im Buzzer-Testscreen änderbar, dort gespeicherte Tasten gehen vor.
-- `teams`: Startnamen der Teams (änderbar auch im Gamemaster-Fenster).
-- `formatOrder`: Reihenfolge der Formate in der Kapitelleiste. Änderungen greifen nach Neustart des Servers.
-- `port`: Falls 3000 belegt ist, eine andere Zahl eintragen (die Adressen ändern sich entsprechend).
+- `teams`: start names of the teams (also changeable in the host).
+- `gameOrder`: order of the games in the chapter bar. Changes apply after restarting the server.
+- `halfTimeAfterGame`: after which game the half-time break follows.
+- `globalPoints`: global points for the winner of each game (both teams on a tie). A game without an entry gives its game number.
+- `buzzer.keys`: default keys for the keyboard substitute (keys saved in the buzzer test screen take precedence).
+- `port`: if 3000 is in use, enter a different number (the addresses change accordingly).
 
-### Sounds ergänzen
+### Sounds
 
-Audiodateien in den Ordner `sounds/` legen. Der Dateiname ohne Endung ist der Name des Sounds:
+Put audio files into the folder `sounds\`. The file name without extension is the name of the sound:
 
-| Datei               | Wann                                                 |
-|---------------------|------------------------------------------------------|
-| `formatIntro.mp3`   | Format startet (Intro-Screen)                        |
-| `reveal.mp3`        | Kategorie wird aufgedeckt · Länderraten: Auflösung   |
-| `roundEnd.mp3`      | Kategorien: Team holt den Rundenpunkt                |
-| `buzz.mp3`          | Ein Team hat gebuzzert                               |
-| `correct.mp3`       | Länderraten: richtige Antwort                        |
-| `wrong.mp3`         | Länderraten: falsche Antwort                         |
-| `scoreUpdate.mp3`   | Globalpunkte werden in den Gesamtstand übernommen    |
+| File | When |
+|---|---|
+| `formatIntro.mp3` | a game starts (intro screen) |
+| `reveal.mp3` | Last One Talking: category revealed · Countrivia: country reveal |
+| `roundEnd.mp3` | Last One Talking: points of a category entered |
+| `buzz.mp3` | a team has buzzed |
+| `correct.mp3` | Countrivia: right answer |
+| `wrong.mp3` | Countrivia: wrong answer |
+| `scoreUpdate.mp3` | global points are added to the standings |
 
-Erlaubt sind `.mp3`, `.ogg`, `.wav`, `.m4a`, `.aac`, `.webm`, `.flac`. Fehlt eine Datei, passiert nichts. Neue Dateien erkennt das Beamer-Fenster beim Neuladen. Sounds spielen nur im Beamer-Fenster (nicht doppelt im Gamemaster-Fenster).
+Allowed: `.mp3`, `.ogg`, `.wav`, `.m4a`, `.aac`, `.webm`, `.flac`. If a file is missing, nothing happens. New files are picked up when the TV window is reloaded. Sounds only play in the TV window.
 
 ---
 
-## Neues Format anlegen
+## Adding a new game
 
-Ein Format ist ein Ordner unter `formats/` plus ein Eintrag in `formats/index.js`. **Der Kern (`server/`, `web/`) wird nicht angefasst.**
-
-### Ordnerstruktur
+A game is a folder under `formats\` plus an entry in `formats\index.js` (the four unbuilt games are already listed there). **The core (`server\`, `web\`) is not touched.**
 
 ```
 formats/
-  index.js              ← Registry: id, Name, Farbe aller Formate
-  kategorien/           ← fertiges Format als Vorlage
-  meinformat/
-    server.js           ← Zustandslogik (läuft im Server, reines JavaScript)
-    client.js           ← Beamer-Ansicht + Gamemaster-Steuerung (läuft im Browser)
-    content.json        ← Inhalte (optional)
-    format.css          ← eigene Styles (optional, Klassen mit eigenem Präfix)
+  index.js              ← registry: id, name, color of all games
+  last-one-talking/     ← finished game, good template (points entry)
+  countrivia/           ← finished game with buzzers and content check
+  my-game/
+    server.js           ← game logic (runs on the server, plain JavaScript)
+    client.js           ← TV view + host controls (runs in the browser)
+    content.json        ← content incl. "introRules" (two rule lines for the intro)
+    format.css          ← own styles (optional, classes with an own prefix)
 ```
 
-Ein Format ist **spielbar**, sobald `server.js` **und** `client.js` existieren. Ohne Ordner erscheint es nur in der Kapitelleiste („noch nicht gebaut“).
+A game is **playable** as soon as `server.js` **and** `client.js` exist.
 
-### Schnittstelle `server.js`
+### Interface `server.js`
 
 ```js
 export default {
-  // Startzustand. content = Inhalt von content.json (oder null). Muss JSON-fähig sein.
+  // Start state. content = content.json (or null). Must be JSON-serializable.
   init(content, api) { return { … }; },
 
-  // Aktionen, die die Gamemaster-Ansicht auslösen kann.
-  // state darf direkt verändert werden (oder einen neuen Zustand zurückgeben).
+  // Actions the host view can trigger. state may be changed directly.
   actions: {
-    next(state, payload, api) { … },   // Sonderrolle: wird von der Leertaste ausgelöst
-    meineAktion(state, payload, api) { … },
+    next(state, payload, api) { … },   // special: triggered by Space
+    myAction(state, payload, api) { … },
   },
 
-  // Optional: was welche Rolle sehen darf ('screen' | 'host').
-  // Standard: alle sehen den ganzen Zustand.
+  // Optional: what each role may see ('screen' | 'host'). Default: everything.
   view(state, role) { return { … }; },
 
-  // Optional: ein Team hat gebuzzert (nur wenn das Format Buzzer freigegeben hat).
-  // Der Kern hat da schon alle Buzzer gesperrt und den Sound „buzz“ gespielt.
+  // Optional: a team buzzed (only if the game opened the buzzers).
   onBuzz(state, team, api) { … },
+
+  // Optional: content overview for the host ("Check content" button).
+  checkView(content) { return { … }; },
 };
 ```
 
-Das `api`-Objekt:
+The `api` object:
 
-| Aufruf                    | Wirkung                                                            |
-|---------------------------|--------------------------------------------------------------------|
-| `api.teams`               | `{ A: 'Name', B: 'Name' }`                                         |
-| `api.addPoints(team, n)`  | Formatpunkte vergeben (`team` = `'A'` oder `'B'`, `n` auch negativ) |
-| `api.sound(name)`         | Sound im Beamer-Fenster abspielen (z. B. `'correct'`)              |
-| `api.endFormat()`         | Format beenden → Zwischenstand                                     |
-| `api.label(text)`         | Beschriftung für „Rückgängig: …“                                  |
-| `api.fail(message)`       | Aktion ablehnen. Der Text erscheint als Hinweis beim Gamemaster, der Zustand bleibt unverändert. |
-| `api.cleanText(wert, { max, label, allowEmpty })` | Text aus einer Eingabemaske prüfen: getrimmt, Leerraum vereinheitlicht, Länge begrenzt. Wirft bei Fehlern eine verständliche Meldung. |
-| `api.cleanInt(wert, { min, max, label })` | Ganze Zahl aus einer Eingabemaske prüfen (auch `"3"` als Text), mit Grenzen. |
-| `api.buzzer.open(['A','B'])` | Buzzer freigeben (beide oder nur ein Team, z. B. `['B']`). Der erste gültige Buzz sperrt automatisch alle und ruft `onBuzz` auf. |
-| `api.buzzer.lock()`       | Alle Buzzer sperren (wer zuletzt gebuzzert hat, bleibt sichtbar). |
-| `api.buzzer.reset()`      | Alle sperren und den letzten Buzz vergessen.                       |
-| `api.buzzer.state`        | `{ open: { A, B }, winner }`                                       |
+| Call | Effect |
+|---|---|
+| `api.teams` | `{ A: 'Name', B: 'Name' }` |
+| `api.addPoints(team, n)` | game points (`team` = `'A'` or `'B'`) |
+| `api.sound(name)` | play a sound in the TV window |
+| `api.endFormat()` | end the game → game winner → standings |
+| `api.label(text)` | label for "Undo: …" |
+| `api.fail(message)` | reject the action; the message appears in the host, nothing changes |
+| `api.cleanText(value, { max, label })` / `api.cleanInt(value, { min, max, label })` | validate typed input |
+| `api.buzzer.open(['A','B'])` / `.lock()` / `.reset()` / `.state` | buzzer control; the first valid buzz locks everything and calls `onBuzz` |
 
-Am Formatende bekommt der Sieger (mehr Formatpunkte) automatisch die Globalpunkte aus `config.json`. Das Format muss dafür nichts tun.
+The core handles undo, saving, syncing, the half-time break, the game winner and the global points.
 
-### Eingabemasken für Papierkarten-Inhalte
-
-Die Spieler benutzen keine Handys. Was sie auf Karten schreiben, tippt der Gamemaster ein. Ein Format darf dafür in `mountHost` beliebige Eingabefelder anbieten. Der Kern liefert dazu allgemeine Bausteine in `web/core/forms.js` (es gibt noch keine fertige Maske):
+### Interface `client.js`
 
 ```js
-import { textField, numberField, rowsEditor } from '@core/forms.js';
-
-mountHost(root, { send, toast, formatId }) {
-  const editor = rowsEditor({
-    draftKey: `${formatId}:antworten`,      // rettet den Entwurf bei Neuladen/Absturz
-    columns: [
-      { key: 'name', label: 'Name / Nr.', placeholder: 'z. B. 3' },
-      { key: 'text', label: 'Antwort', wide: true },
-    ],
-    minRows: 6,
-    submitLabel: 'Antworten übernehmen',
-    onSubmit: (rows) => send('saveAnswers', { rows }),   // [{ name, text }, …]
-  });
-  root.append(editor.el);
-  return { update(fv) { /* nur anzeigen, die Felder nicht neu bauen */ } };
-}
-```
-
-Und in `server.js` prüft die Aktion alles, bevor es im Zustand landet:
-
-```js
-saveAnswers(state, { rows }, api) {
-  if (!Array.isArray(rows) || rows.length > 30) api.fail('Zu viele Zeilen.');
-  state.answers = rows.map((r) => ({
-    name: api.cleanText(r.name, { max: 40, label: 'Name' }),
-    text: api.cleanText(r.text, { max: 200, label: 'Antwort' }),
-  }));
-  api.label('Antworten eingetragen');
-},
-```
-
-Die Bausteine halten diese Regeln ein, die auch für eigene Masken gelten:
-- **Maske einmal bauen, in `update()` nur nachführen.** `field.set(wert)` überschreibt nie ein Feld, in das gerade getippt wird. So kostet eine Änderung von außen (z. B. Punktekorrektur) keine Eingabe.
-- **Tasten stören nicht:** Solange ein Eingabefeld den Fokus hat, sind Leertaste, `1`, `2` und `Z` ausgeschaltet. `Strg + Z` macht im Feld das normale Rückgängig.
-- **Entwurf bleibt erhalten:** Abgetipptes steht im Browser (`localStorage`) und überlebt Neuladen. Er bleibt, bis das Format `editor.clear()` aufruft. Am besten erst, wenn der Zustand zeigt, dass der Server die Eingabe übernommen hat, denn `send()` meldet nur, dass abgeschickt wurde, nicht, dass der Server sie akzeptiert hat. Lehnt der Server ab (`api.fail`), erscheint die Meldung als Hinweis und der Entwurf bleibt. Mit `editor.setRows(…)` holt man gespeicherte Zeilen zum Korrigieren zurück in die Maske.
-- **Abgeschicktes ist normaler Zustand:** Es geht als Aktion an den Server, wird dort geprüft, gespeichert und ist rückgängig machbar wie alles andere.
-- **Abstimmen per Karten:** Das Ergebnis (z. B. Stimmen pro Antwort) tippt der Gamemaster mit `numberField` oder einer `rowsEditor`-Spalte `type: 'number'` ein.
-
-Der Kern kümmert sich um Rückgängig, Speichern, Synchronisieren, Formatpunkte, Zwischenstand und Gesamtpunkte. Ändert eine Aktion nichts, landet sie nicht im Rückgängig-Verlauf.
-
-### Schnittstelle `client.js`
-
-```js
-import { h, setText, fitText, replay } from '@core/dom.js';  // kleine DOM-Helfer
-import './format.css';                                         // optional
+import { h, setText, fitText, replay } from '@core/dom.js';   // small DOM helpers
+import { numberField, textField, rowsEditor } from '@core/forms.js'; // input forms for the host
 
 export default {
-  // Zusatz in der Bauchbinde: „FORMATNAME · <Text>“ (oder null)
-  lowerThird(fv, view) { return 'Runde 3'; },
-
-  // Anzeige „Nächster Schritt“ im Gamemaster-Fenster (was die Leertaste tut)
-  nextStep(fv, view) { return { label: 'Frage 2 zeigen', detail: 'optional', disabled: false }; },
-
-  // Zusätzliche Tasten. Leertaste und Z sind vom Kern belegt, A/L (änderbar) vom Tastatur-Buzzer.
+  lowerThird(fv, view) { return 'Round 3'; },                 // "GAME NAME · Round 3"
+  nextStep(fv, view) { return { label: '…', detail: '…', disabled: false }; }, // what Space does
   shortcuts: [
-    { key: '1', action: 'point', payload: { team: 'A' }, label: (view) => `Punkt für ${view.teams.A}` },
-    { key: '9', buzz: 'A', label: 'Buzz manuell Team A' },   // statt action: manueller Buzz
+    { key: 'r', action: 'correct', label: 'Right' },          // → server action
+    { key: '1', buzz: 'A', label: 'Manual buzz Team A' },     // → manual buzz
+    { key: 'enter', hostCommand: 'focusScore', label: '…' },  // → command() of the host UI
   ],
-
-  // Optional: true, wenn das Format Buzzer benutzt (zeigt die Tastatur-Buzzer in der Legende)
-  buzzer: true,
-
-  // Beamer: root ist die Inhaltsfläche in der Bildmitte (Bühne 1920×1080).
-  mountScreen(root, ctx) {
-    return {
-      update(fv, view, { animate, entering, prev }) { … },
-      destroy() { … },  // optional
-    };
-  },
-
-  // Gamemaster: send(aktion, payload) schickt eine Aktion an server.js,
-  // toast(text) zeigt einen kurzen Hinweis, formatId ist die id des Formats.
-  // Hier dürfen auch Eingabemasken stehen (siehe „Eingabemasken“ unten).
-  // buzz(team) löst einen manuellen Buzz aus.
-  mountHost(root, { send, buzz, toast, formatId }) {
-    return { update(fv, view) { … }, destroy() { … } };
-  },
+  buzzer: true,                                    // optional: shows the keyboard buzzers in the legend
+  scoreDelay(fv, prevFv) { return 0; },            // optional: hold back the score bug (ms)
+  mountScreen(root, ctx) { return { update(fv, view, { animate, entering, prev }) {}, destroy() {} }; },
+  mountHost(root, { send, buzz, toast, formatId }) { return { update(fv, view) {}, command(name) {}, destroy() {} }; },
+  mountCheck(root, data) { … },                    // optional: renders checkView() data
 };
 ```
 
-- `fv` ist das, was `view(state, role)` aus `server.js` liefert. `view` ist die gemeinsame Ansicht (`teams`, `formatPoints`, `totalPoints`, `current`, `chapters`, `phase`).
-- `animate` ist `true`, wenn die Änderung live durch eine Aktion kam. Bei Neuladen und Rückgängig ist es `false`, dann bitte **ohne** Animation zeichnen.
-- `view.buzzer` ist `{ open: { A, B }, winner }`, damit Beamer und Gamemaster den Buzzer-Status zeigen können.
-- Bauchbinde, Formatpunkte, Kapitelleiste, Intro, Formatsieger und Zwischenstand liefert der Kern automatisch.
-- Die Formatfarbe steht in CSS als `var(--fc)` zur Verfügung.
+- `fv` is what `view(state, role)` returns; `view` is the shared view (`teams`, `formatPoints`, `totalPoints`, `current`, `chapters`, `phase`, `buzzer`).
+- `animate` is `true` when the change came live from an action; after a reload or undo it is `false` – draw **without** animation then.
+- The TV stage is 1920×1080; keep text inside the 5 % safe area (96 px left/right, 54 px top/bottom). The game color is available in CSS as `var(--fc)`.
+- Input forms: build them once in `mountHost` and only update them in `update()`; fields that are being typed into are never overwritten, and keys do nothing while a field has the focus.
 
-### Vollständiges Beispiel: „Klassisches Quiz“ in Minimalform
+### Checklist
 
-Getestet: Diese drei Dateien in `formats/quiz/` legen. Der Registry-Eintrag `quiz` existiert schon. Nach `npm start` ist das Format spielbar.
-
-`formats/quiz/content.json`
-```json
-{
-  "questions": [
-    { "q": "Beispiel: Wie viele Beine hat eine Spinne?", "a": "Acht" },
-    { "q": "Beispiel: Hauptstadt von Kanada?", "a": "Ottawa" }
-  ]
-}
-```
-
-`formats/quiz/server.js`
-```js
-export default {
-  init(content) {
-    return { questions: content?.questions ?? [], index: -1, showAnswer: false };
-  },
-
-  actions: {
-    // Leertaste: Frage zeigen → Antwort zeigen → nächste Frage → … → Format beenden
-    next(s, payload, api) {
-      if (s.index >= 0 && !s.showAnswer) {
-        s.showAnswer = true;
-        api.sound('reveal');
-        api.label('Antwort gezeigt');
-        return;
-      }
-      if (s.index + 1 >= s.questions.length) return api.endFormat();
-      s.index += 1;
-      s.showAnswer = false;
-      api.label(`Frage ${s.index + 1}`);
-    },
-
-    // Taste 1 / 2
-    point(s, { team }, api) {
-      api.addPoints(team, 1);
-      api.sound('correct');
-      api.label(`Punkt für ${api.teams[team]}`);
-    },
-  },
-
-  // Der Beamer sieht die Antwort erst, wenn sie aufgedeckt ist.
-  view(s, role) {
-    const q = s.questions[s.index];
-    return {
-      nr: s.index + 1,
-      question: q?.q ?? null,
-      answer: role === 'host' || s.showAnswer ? (q?.a ?? null) : null,
-      showAnswer: s.showAnswer,
-    };
-  },
-};
-```
-
-`formats/quiz/client.js`
-```js
-import { h, setText } from '@core/dom.js';
-
-export default {
-  lowerThird: (fv) => (fv.nr > 0 ? `Frage ${fv.nr}` : null),
-
-  nextStep: (fv) => ({ label: fv.nr > 0 && !fv.showAnswer ? 'Antwort zeigen' : 'Nächste Frage' }),
-
-  shortcuts: [
-    { key: '1', action: 'point', payload: { team: 'A' }, label: (v) => `Punkt für ${v.teams.A}` },
-    { key: '2', action: 'point', payload: { team: 'B' }, label: (v) => `Punkt für ${v.teams.B}` },
-  ],
-
-  mountScreen(root) {
-    const question = h('div', { class: 'display', style: { 'font-size': '96px', 'text-align': 'center' } });
-    const answer = h('div', { class: 'label', style: { 'font-size': '40px', color: 'var(--fc)' } });
-    root.append(h('div', { style: { display: 'grid', gap: '40px', 'justify-items': 'center' } }, question, answer));
-    return {
-      update(fv) {
-        setText(question, fv.question ?? '');
-        setText(answer, fv.showAnswer ? fv.answer : '');
-      },
-    };
-  },
-
-  mountHost(root) {
-    const info = h('p');
-    root.append(info);
-    return {
-      update(fv) {
-        setText(info, fv.question ? `${fv.question} → ${fv.answer}` : 'Leertaste zeigt die erste Frage.');
-      },
-    };
-  },
-};
-```
-
-### Checkliste für ein neues Format
-
-- [ ] Eintrag in `formats/index.js` mit `id` (Kleinbuchstaben, Ziffern, `-`), `name` und `color` aus der Testbild-Palette (nur nötig, wenn die id noch nicht drinsteht).
-- [ ] Ordner `formats/<id>/` mit `server.js` und `client.js` (Ordnername = id).
-- [ ] `init` liefert einen JSON-fähigen Zustand (keine Funktionen, keine `Date`-Objekte, keine Klassen).
-- [ ] Aktionen ändern nur `state` und benutzen `api` für Punkte, Sounds, Formatende.
-- [ ] Ungültige Aktionen mit `api.fail('…')` ablehnen, eingetippte Werte mit `api.cleanText` / `api.cleanInt` prüfen.
-- [ ] Geheimes (Antworten, nächste Inhalte) in `view(state, role)` nur an `'host'` geben.
-- [ ] `actions.next` definieren, wenn die Leertaste etwas tun soll, und `nextStep` passend beschriften.
-- [ ] Animationen nur bei `animate === true` abspielen.
-- [ ] Eingabemasken einmal bauen und in `update()` nur nachführen (Bausteine aus `@core/forms.js`).
-- [ ] Eigene CSS-Klassen mit Präfix (z. B. `quiz-…`), keine Farbverläufe, Glows oder Emoji.
-- [ ] Beispiel-Inhalte in `content.json` klar als „Beispiel“ kennzeichnen.
-- [ ] Optional: Tests in `test/` (siehe `test/kategorien.test.js`), dann `npm test`.
-- [ ] `npm start`, das Format im Gamemaster-Fenster durchspielen, Neuladen und Rückgängig prüfen.
+- [ ] Entry in `formats\index.js` (id, name, color from the test-card palette) and in `config.json` (`gameOrder`, `globalPoints`).
+- [ ] Folder `formats\<id>\` with `server.js`, `client.js`, `content.json` incl. `introRules`.
+- [ ] Only JSON-serializable state; invalid actions with `api.fail('…')`; typed input with `api.cleanText`/`api.cleanInt`.
+- [ ] Secrets (answers, next content) only for `'host'` in `view()`.
+- [ ] `actions.next` and a matching `nextStep` label.
+- [ ] Animations only when `animate === true`.
+- [ ] All texts in English; own CSS prefix; no gradients, glows or emoji.
+- [ ] Tests in `test\` (see `test\last-one-talking.test.js`), then `npm test`.
+- [ ] `npm start`, play the game in the host, check reload and undo.
 
 ---
 
-## Papier-Workflow für spätere Formate
-
-Die Spieler benutzen keine Handys und kein Gerät im Netzwerk. Alles, was Spieler eingeben würden (z. B. beim Bluff-Format), läuft über Papier:
-
-1. **Spieler schreiben auf Karten.** Zum Beispiel eine erfundene Antwort plus Name oder Nummer des Teams.
-2. **Der Gamemaster sammelt die Karten ein** und tippt den Inhalt in der Gamemaster-Ansicht in eine Eingabemaske ein (Bausteine: „Eingabemasken für Papierkarten-Inhalte“ oben). Der Beamer zeigt die Antworten erst, wenn der Gamemaster sie freigibt.
-3. **Abgestimmt wird mit hochgehaltenen Karten.** Der Gamemaster zählt und tippt das Ergebnis pro Antwort ein.
-4. **Punkte** vergibt das Format danach über `api.addPoints` wie bei jedem anderen Format.
-
-Beim Bauen des Bluff-Formats greifen wir das wieder auf: Eingabemaske für die Antworten, Eingabemaske für die Stimmen, Antworten gemischt auf dem Beamer.
-
----
-
-## Technik
-
-### Aufbau
+## Technical notes
 
 ```
 server/
-  index.js       HTTP + WebSocket (/ws), Seiten /screen /host, lauscht nur auf 127.0.0.1
-  engine.js      Kernaktionen und Phasen (Übersicht, Intro, Format, Zwischenstand), Ansichten je Rolle
-  store.js       Zustand, Rückgängig-Verlauf, Speichern in data/state.json
-  registry.js    liest formats/index.js, lädt server.js der Formate
-  settings.js    Geräte-Einstellungen (Buzzer-Zuordnung) in data/settings.json
-formats/         Formate (siehe oben)
-  laender/assets/  Flaggen, Umrisse, Weltkarte (vom Länder-Skript erzeugt)
-scripts/         Werkzeuge: land.js (npm run land), weltkarte.js
+  index.js       HTTP + WebSocket (/ws), pages /screen /host, listens on 127.0.0.1 only
+  engine.js      core actions and phases, half-time break, global points, views per role
+  store.js       state, undo history, saving to data/state.json
+  registry.js    reads formats/index.js, loads the games' server.js
+  settings.js    device settings (buzzer mapping) in data/settings.json
+formats/         games (see above); countrivia/assets: flags, outlines, world map
+scripts/         tools: country.js (npm run country), world-map.js
 web/
-  core/          Verbindung, Sound-Modul, Buzzer-Eingang (buzzer.js), DOM-Helfer, Eingabe-Bausteine (forms.js), Format-Lader, Bühnen-Skalierung
-  screen/        Beamer-Ansicht (Kapitelleiste, Bauchbinde, Punkteanzeige, Szenen)
-  host/          Gamemaster-Ansicht, Buzzer-Testscreen
-  styles/        Farben, Schriften
-sounds/          Audiodateien (siehe sounds/README.md)
-data/            gespeicherter Spielstand und Buzzer-Zuordnung (nicht im Repository)
-config.json      Titel, Teamnamen, Formatreihenfolge, Globalpunkte, Buzzer-Tasten, Port
-test/            automatische Tests (npm test)
+  core/          connection, sounds, buzzer input, DOM helpers, input forms, game loader, stage scaling
+  screen/        TV view (chapter bar, lower third, score bug, scenes)
+  host/          host view, buzzer test screen, content check
+  styles/        colors, fonts
+sounds/          audio files
+data/            saved game state and buzzer mapping (not in the repository)
+config.json      title, teams, game order, half-time, global points, buzzer keys, port
+test/            automated tests (npm test)
 ```
 
-- **Der Zustand liegt nur auf dem Server.** Die Fenster schicken Aktionen und bekommen nach jeder Änderung die passende Ansicht zurück. Der Beamer sieht keine Geheimnisse.
-- **Nur das Gamemaster-Fenster darf steuern.** Eingaben der Spieler gibt es nicht: Sie schreiben auf Papierkarten, der Gamemaster tippt ein (siehe „Papier-Workflow“).
-- **Nur lokal:** Der Server lauscht auf `127.0.0.1` und lehnt Anfragen mit fremdem Host- oder Origin-Header ab. Andere Geräte und andere Webseiten im Browser können ihn nicht erreichen.
-- **Buzzer:** Gamepad-API (Gamemaster-Fenster, Beamer-Fenster als Rückfallebene), Tastatur-Ersatz oder manuell. Alle lösen dieselbe Kernaktion `buzz` aus. Der Server entscheidet, welcher Buzz zählt.
-- **Frontend:** Vite mit Vanilla JS. Die drei Ansichten sind einfach, der Zustand liegt auf dem Server. Ein Framework brächte hier nur Ballast. Schriften (Archivo, Space Mono) kommen lokal aus `@fontsource`.
+- **The state only lives on the server.** The windows send actions and receive the view for their role after every change. The TV never sees secrets.
+- **Only the host window controls the game.** The TV window may only buzz (fallback for the gamepad).
+- **Local only:** the server listens on `127.0.0.1` and rejects requests with a foreign Host or Origin header, so neither other devices nor other websites in the browser can reach it.
+- **Frontend:** Vite with plain JavaScript. Fonts (Archivo, Space Mono) are bundled locally from `@fontsource`.
 
-### Befehle
+| Command | Effect |
+|---|---|
+| `npm start` | build the interface and start the server (for the evening) |
+| `npm run dev` | development mode with instant reload |
+| `npm run serve` | only start the server (without building) |
+| `npm test` | automated tests |
+| `npm run country -- DE` | create a country for Countrivia |
+| `npm run world-map` | regenerate the world map for Countrivia |
 
-| Befehl          | Wirkung                                                         |
-|-----------------|-----------------------------------------------------------------|
-| `npm start`     | Oberfläche bauen und Server starten (für den Abend)             |
-| `npm run dev`   | Entwicklungsmodus mit sofortigem Neuladen bei Code-Änderungen   |
-| `npm run serve` | Nur den Server starten (ohne neu zu bauen)                      |
-| `npm test`      | Automatische Tests                                              |
-| `npm run land -- DE` | Land für Länderraten anlegen (Flagge, Umriss, Farben, Eintrag) |
-| `npm run weltkarte`  | Weltkarte für Länderraten neu erzeugen (normalerweise nicht nötig) |
+### Troubleshooting
 
-### Probleme?
+| Problem | Solution |
+|---|---|
+| `git` is not recognized | Install Git, then close and reopen PowerShell. |
+| "running scripts is disabled on this system" | `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`, or use `npm.cmd` instead of `npm`. |
+| "destination path 'Quiz-Night' already exists" | Don't clone again: `cd ~\Documents\Quiz-Night`, then `git pull`. |
+| "Port 3000 is already in use" | Is Quiz Night already running in another window? Otherwise change `port` in `config.json`. |
+| `localhost` doesn't load | Open <http://127.0.0.1:3000/host> and <http://127.0.0.1:3000/screen> instead. |
+| No sound | Click into the TV window once. Check the Windows audio output (TV or laptop). File in `sounds\` named correctly? Reload the TV window. |
+| Picture cut off at the edges | Switch overscan off on the TV ("Just Scan"/"Screen Fit"), picture mode "PC" or "Game". |
+| Keys don't react | Click into the host window (keys only work there, not in input fields). |
+| Host shows "disconnected" | Is the PowerShell window with `npm start` still running? Start it again; the windows reconnect by themselves. |
+| Buzzers don't react | Open the test screen ("Buzzer") and press a button. "No gamepad detected": replug the encoder, press a button. Button lights up but no test lamp: assign again. In the game a buzz only counts while the buzzer is open. Fallback: keyboard buzzers (`A`/`L`) or manual (`1`/`2`). |
+| A country is skipped | The warning in the host names the reason (e.g. "hint missing"). |
+| Clicked something wrong | `Z` (undo), as often as needed. |
 
-| Problem                                   | Lösung                                                                 |
-|-------------------------------------------|------------------------------------------------------------------------|
-| „Port 3000 ist schon belegt“              | Läuft Quiz Night schon in einem anderen Terminal? Sonst `port` in `config.json` ändern. |
-| Kein Ton                                  | Einmal ins Beamer-Fenster klicken. Datei in `sounds/` richtig benannt? Beamer-Fenster neu laden. |
-| Tasten reagieren nicht                    | Ins Gamemaster-Fenster klicken (die Tasten wirken nur dort, nicht in Eingabefeldern). |
-| Gamemaster zeigt „getrennt“               | Läuft das Terminal mit `npm start` noch? Neu starten, die Fenster verbinden sich selbst. |
-| Etwas falsch geklickt                     | `Z` (Rückgängig), beliebig oft.                                        |
-| `localhost` lädt nicht                    | Stattdessen <http://127.0.0.1:3000/host> und <http://127.0.0.1:3000/screen> öffnen. |
-| Buzzer reagieren nicht                    | Testscreen öffnen („Buzzer“) und einen Knopf drücken. Steht dort „Kein Gamepad erkannt“: Encoder neu einstecken, Knopf drücken. Leuchtet der Knopf, aber keine Testlampe: neu zuordnen. Im Spiel zählt ein Buzz nur, wenn gerade freigegeben ist. Notfalls Tastatur-Buzzer (`A`/`L`) oder manuell (`1`/`2`). |
-| Land wird übersprungen                    | Die Warnung im Gamemaster-Fenster nennt den Grund (z. B. „Tipp fehlt“). |
+### Sources and licenses (Countrivia)
 
-### Quellen und Lizenzen (Länderraten)
+All data comes from npm packages with a fixed version (`package-lock.json`). They are only used by the scripts, **never at runtime**; the generated files are in the repository.
 
-Alle Daten kommen aus npm-Paketen mit fester Version (`package-lock.json`). Sie werden nur von den Skripten benutzt, **nie zur Laufzeit**. Die erzeugten Dateien liegen im Repository.
-
-| Was | Quelle | Lizenz |
+| What | Source | License |
 |---|---|---|
-| Flaggen (SVG, Farbwerte) | [`svg-country-flags`](https://www.npmjs.com/package/svg-country-flags), aus Wikimedia Commons | gemeinfrei (Public Domain) |
-| Ländergrenzen, Umrisse, Weltkarte | [Natural Earth](https://www.naturalearthdata.com/) 1:10m und 1:110m über [`world-atlas`](https://www.npmjs.com/package/world-atlas) | Daten gemeinfrei, Paket ISC |
-| Projektion, Geometrie | [`d3-geo`](https://www.npmjs.com/package/d3-geo), [`topojson-client`](https://www.npmjs.com/package/topojson-client) | ISC |
-| Deutsche Ländernamen, ISO-Codes | [`i18n-iso-countries`](https://www.npmjs.com/package/i18n-iso-countries) | MIT |
-| Kontinent-Vorschlag | [`countries-list`](https://www.npmjs.com/package/countries-list) | MIT |
-| Rendern der Flaggen zum Farbenzählen | [`@resvg/resvg-wasm`](https://www.npmjs.com/package/@resvg/resvg-wasm) | MPL-2.0 |
+| Flags (SVG, colors) | [`svg-country-flags`](https://www.npmjs.com/package/svg-country-flags), from Wikimedia Commons | public domain |
+| Borders, outlines, world map | [Natural Earth](https://www.naturalearthdata.com/) 1:10m and 1:110m via [`world-atlas`](https://www.npmjs.com/package/world-atlas) | data public domain, package ISC |
+| Projection, geometry | [`d3-geo`](https://www.npmjs.com/package/d3-geo), [`topojson-client`](https://www.npmjs.com/package/topojson-client) | ISC |
+| Country names, ISO codes | [`i18n-iso-countries`](https://www.npmjs.com/package/i18n-iso-countries) | MIT |
+| Continent suggestion | [`countries-list`](https://www.npmjs.com/package/countries-list) | MIT |
+| Rendering flags to count colors | [`@resvg/resvg-wasm`](https://www.npmjs.com/package/@resvg/resvg-wasm) | MPL-2.0 |
 
-Hinweis: Grenzen sind Darstellungen von Natural Earth und keine politische Aussage.
+Note: the outlines follow internationally recognized borders as far as the data allows; they are no political statement.

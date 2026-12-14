@@ -1,7 +1,7 @@
-// Hauptfarben einer Flaggen-SVG nach Flächenanteil.
-// Die Flagge wird gerendert (resvg, WebAssembly – keine Systemabhängigkeit),
-// dann werden die Pixel gezählt. Kantenglättung und kleine Details (Wappen,
-// Schrift) fallen unter die Schwelle, sehr ähnliche Töne werden zusammengefasst.
+// Main colors of a flag SVG by area share.
+// The flag is rendered (resvg, WebAssembly – no system dependency), then the
+// pixels are counted. Anti-aliasing and small details (coats of arms, text)
+// fall below the threshold, very similar shades are merged.
 import { createRequire } from 'node:module';
 import { readFileSync } from 'node:fs';
 import { initWasm, Resvg } from '@resvg/resvg-wasm';
@@ -16,7 +16,7 @@ async function init() {
 
 const hex = (r, g, b) => `#${[r, g, b].map((v) => v.toString(16).padStart(2, '0')).join('').toUpperCase()}`;
 
-/** sRGB-Hex → OKLab [L, a, b] (für Helligkeit und Farbabstand) */
+/** sRGB hex → OKLab [L, a, b] (for lightness and color distance) */
 export function oklab(hexColor) {
   const n = parseInt(hexColor.slice(1), 16);
   const lin = [(n >> 16) & 255, (n >> 8) & 255, n & 255].map((v) => {
@@ -36,15 +36,15 @@ export function oklab(hexColor) {
 
 const distance = (a, b) => Math.hypot(...oklab(a).map((v, i) => v - oklab(b)[i]));
 
-/** Neutrale Reihenfolge: nach Helligkeit (dunkel → hell). Gibt keinen Hinweis auf die Anordnung in der Flagge. */
+/** Neutral order: by lightness (dark → light). Gives no hint about the layout of the flag. */
 export function sortByLightness(colors) {
   return [...colors].sort((a, b) => oklab(a)[0] - oklab(b)[0]);
 }
 
 /**
  * @returns {{ main: {hex, share}[], minor: {hex, share}[] }}
- *   main  – Hauptfarben (Anteil ≥ minShare), Dubletten zusammengefasst
- *   minor – kleinere Anteile zur Kontrolle (nicht übernommen)
+ *   main  – main colors (share ≥ minShare), duplicates merged
+ *   minor – smaller shares for checking (not taken)
  */
 export async function flagColors(svg, { minShare = 0.02, mergeDistance = 0.045 } = {}) {
   await init();
@@ -71,7 +71,7 @@ export async function flagColors(svg, { minShare = 0.02, mergeDistance = 0.045 }
     if (near) near.share += c.share;
     else merged.push({ ...c });
   }
-  // Kantenmischfarben (Kantenglättung zwischen zwei größeren Flächen) verwerfen
+  // Discard edge blends (anti-aliasing between two larger areas)
   const isBlend = (c, bigger) => {
     const p = rgb(c.hex);
     for (let i = 0; i < bigger.length; i++) {

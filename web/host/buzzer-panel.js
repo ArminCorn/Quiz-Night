@@ -1,9 +1,9 @@
-// Buzzer-Testscreen im Gamemaster-Fenster:
-//  - zeigt live, welche Gamepad-Knöpfe gedrückt werden
-//  - ordnet Knöpfe den Teams zu („Knopf zuordnen“ → Buzzer drücken)
-//  - legt die Tasten für den Tastatur-Ersatz fest
-//  - Testlampen pro Team
-// Solange der Testscreen offen ist, zählen Buzzes nicht im Spiel.
+// Buzzer test screen in the host window:
+//  - shows live which gamepad buttons are pressed
+//  - assigns buttons to the teams ("Assign button" → press the buzzer)
+//  - sets the keys for the keyboard substitute
+//  - test lamps per team
+// While the test screen is open, buzzes do not count in the game.
 import { h, setText } from '../core/dom.js';
 import { describeMapping, gamepadSupported } from '../core/buzzer.js';
 
@@ -21,15 +21,15 @@ export function createBuzzerPanel({ saveBuzzer, setTesting, conflictsFor, toast,
   const cards = {};
   for (const team of TEAMS) {
     const name = h('div', { class: 'bp-team-name' });
-    const lamp = h('div', { class: 'bp-lamp', 'aria-label': `Testlampe Team ${team}` });
+    const lamp = h('div', { class: 'bp-lamp', 'aria-label': `Test lamp team ${team}` });
     const mapping = h('div', { class: 'bp-mapping' });
     const learnBtn = h('button', { class: 'btn btn-small', type: 'button', onClick: () => toggleLearn(team) });
     const clearBtn = h(
       'button',
       { class: 'btn btn-small', type: 'button', onClick: () => saveBuzzer({ gamepad: { ...settings.buzzer.gamepad, [team]: null } }) },
-      'Entfernen',
+      'Remove',
     );
-    const keyInput = h('input', { class: 'form-input bp-key', type: 'text', maxlength: '1', autocomplete: 'off', spellcheck: 'false', 'aria-label': `Taste Team ${team}` });
+    const keyInput = h('input', { class: 'form-input bp-key', type: 'text', maxlength: '1', autocomplete: 'off', spellcheck: 'false', 'aria-label': `Key team ${team}` });
     const keyForm = h(
       'form',
       {
@@ -40,9 +40,9 @@ export function createBuzzerPanel({ saveBuzzer, setTesting, conflictsFor, toast,
           keyInput.blur();
         },
       },
-      h('span', { class: 'label' }, 'Taste'),
+      h('span', { class: 'label' }, 'Key'),
       keyInput,
-      h('button', { class: 'btn btn-small', type: 'submit' }, 'Speichern'),
+      h('button', { class: 'btn btn-small', type: 'submit' }, 'Save'),
     );
     const el = h(
       'div',
@@ -54,15 +54,15 @@ export function createBuzzerPanel({ saveBuzzer, setTesting, conflictsFor, toast,
     cards[team] = { el, name, lamp, mapping, learnBtn, clearBtn, keyInput };
   }
 
-  const closeBtn = h('button', { class: 'btn', type: 'button', onClick: () => close() }, 'Fertig', h('kbd', {}, 'Esc'));
+  const closeBtn = h('button', { class: 'btn', type: 'button', onClick: () => close() }, 'Done', h('kbd', {}, 'Esc'));
   const el = h(
     'div',
-    { class: 'buzzer-panel', hidden: true, role: 'dialog', 'aria-label': 'Buzzer einrichten und testen' },
+    { class: 'buzzer-panel', hidden: true, role: 'dialog', 'aria-label': 'Set up and test the buzzers' },
     h(
       'div',
       { class: 'bp-box' },
       h('div', { class: 'bp-head' }, h('h2', { class: 'display bp-title' }, 'Buzzer'), closeBtn),
-      h('p', { class: 'hint bp-note' }, 'Testmodus: Solange dieses Fenster offen ist, zählen Buzzes nicht im Spiel. Jeden Buzzer einmal drücken – die Testlampe des Teams muss aufleuchten.'),
+      h('p', { class: 'hint bp-note' }, 'Test mode: while this window is open, buzzes do not count in the game. Press each buzzer once – the team\'s test lamp must light up.'),
       h('section', { class: 'bp-section' }, h('h3', { class: 'label bp-sub' }, 'Teams'), h('div', { class: 'bp-cards' }, TEAMS.map((t) => cards[t].el))),
       h('section', { class: 'bp-section' }, h('h3', { class: 'label bp-sub' }, 'Gamepads (live)'), status, padList),
     ),
@@ -75,9 +75,9 @@ export function createBuzzerPanel({ saveBuzzer, setTesting, conflictsFor, toast,
 
   function saveKey(team, value) {
     const key = String(value ?? '').trim().toLowerCase();
-    if (key.length !== 1) return toast('Bitte genau ein Zeichen eingeben.');
+    if (key.length !== 1) return toast('Please enter exactly one character.');
     const conflict = conflictsFor(key);
-    if (conflict) return toast(`„${key.toUpperCase()}“ ist schon belegt: ${conflict}.`);
+    if (conflict) return toast(`"${key.toUpperCase()}" is already used: ${conflict}.`);
     saveBuzzer({ keys: { ...settings.buzzer.keys, [team]: key } });
   }
 
@@ -92,15 +92,15 @@ export function createBuzzerPanel({ saveBuzzer, setTesting, conflictsFor, toast,
 
   function renderPads() {
     if (!gamepadSupported()) {
-      setText(status, 'Dieser Browser bietet keine Gamepad-API an. Bitte Chrome oder Edge verwenden.');
+      setText(status, 'This browser has no gamepad API. Please use Chrome or Edge.');
       padList.replaceChildren();
       return;
     }
     setText(
       status,
       pads.length
-        ? `${pads.length} Gamepad${pads.length > 1 ? 's' : ''} erkannt.`
-        : 'Kein Gamepad erkannt. Encoder einstecken und einmal einen Buzzer drücken – erst dann meldet der Browser das Gerät.',
+        ? `${pads.length} gamepad${pads.length > 1 ? 's' : ''} detected.`
+        : 'No gamepad detected. Plug in the encoder and press a buzzer once – only then does the browser report the device.',
     );
     const map = settings?.buzzer.gamepad ?? {};
     padList.replaceChildren(
@@ -116,7 +116,7 @@ export function createBuzzerPanel({ saveBuzzer, setTesting, conflictsFor, toast,
               const team = TEAMS.find((t) => map[t] && map[t].pad === pad.index && map[t].button === i);
               return h(
                 'span',
-                { class: `bp-btn${pressed ? ' is-pressed' : ''}${team ? ` is-team is-team-${team}` : ''}`, title: `Knopf ${i + 1}` },
+                { class: `bp-btn${pressed ? ' is-pressed' : ''}${team ? ` is-team is-team-${team}` : ''}`, title: `Button ${i + 1}` },
                 team ? `${i + 1}·${team}` : String(i + 1),
               );
             }),
@@ -134,7 +134,7 @@ export function createBuzzerPanel({ saveBuzzer, setTesting, conflictsFor, toast,
       setText(c.name, teams?.[team] ?? `Team ${team}`);
       setText(c.mapping, describeMapping(settings.buzzer.gamepad[team]));
       c.mapping.classList.toggle('is-missing', !settings.buzzer.gamepad[team]);
-      setText(c.learnBtn, learning === team ? 'Jetzt Buzzer drücken … (abbrechen)' : 'Knopf zuordnen');
+      setText(c.learnBtn, learning === team ? 'Press the buzzer now … (cancel)' : 'Assign button');
       c.learnBtn.classList.toggle('btn-primary', learning === team);
       c.clearBtn.disabled = !settings.buzzer.gamepad[team];
       if (document.activeElement !== c.keyInput) c.keyInput.value = settings.buzzer.keys[team].toUpperCase();
@@ -178,7 +178,7 @@ export function createBuzzerPanel({ saveBuzzer, setTesting, conflictsFor, toast,
       const other = team === 'A' ? 'B' : 'A';
       const gamepad = { ...settings.buzzer.gamepad, [team]: { pad: press.pad, button: press.button, name: press.name } };
       const o = gamepad[other];
-      if (o && o.pad === press.pad && o.button === press.button) gamepad[other] = null; // Knopf wechselt das Team
+      if (o && o.pad === press.pad && o.button === press.button) gamepad[other] = null; // button switches team
       saveBuzzer({ gamepad });
       render();
     },

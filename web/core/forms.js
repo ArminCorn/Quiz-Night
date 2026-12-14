@@ -1,25 +1,25 @@
-// Bausteine für Eingabemasken in der Gamemaster-Ansicht.
+// Building blocks for input forms in the host view.
 //
-// Gedacht für Formate, in denen der Gamemaster Inhalte von Papierkarten
-// eintippt (z. B. erfundene Antworten mit Namen/Nummer, danach Stimmen).
-// Der Kern liefert hier nur allgemeine Bausteine, keine fertige Maske.
+// Meant for games in which the host types in content (e.g. points per team,
+// or answers written on paper cards). The core only provides general building
+// blocks here, no finished form.
 //
 //   import { textField, numberField, rowsEditor } from '@core/forms.js';
 //
-// Regeln, die diese Bausteine einhalten (und die ein Format beachten sollte):
-//  - Das Format baut die Maske EINMAL in mountHost() und aktualisiert sie in
-//    update() nur über `set()`. Felder, in die gerade getippt wird, werden von
-//    `set()` nie überschrieben, ein Zustandswechsel kostet also keine Eingabe.
-//  - Leertaste, 1, 2, Z usw. wirken nicht, solange ein Eingabefeld Fokus hat
-//    (das regelt der Kern). Auch Strg+Z bleibt im Feld das normale Rückgängig.
-//  - Abgetippte, noch nicht abgeschickte Entwürfe liegen im Browser
-//    (localStorage). Neuladen oder ein Fensterabsturz verliert sie nicht.
-//    Der Entwurf bleibt, bis das Format `clear()` aufruft, am besten erst, wenn
-//    der Zustand zeigt, dass der Server die Eingabe übernommen hat. Lehnt der
-//    Server ab (api.fail), geht nichts verloren.
-//  - Was der Gamemaster abschickt, geht als normale Aktion an den Server. Dort
-//    wird es mit api.cleanText / api.cleanInt geprüft und gespeichert, damit
-//    gelten Speichern, Wiederherstellen und Rückgängig wie bei allem anderen.
+// Rules these building blocks follow (and that a game should follow too):
+//  - The game builds the form ONCE in mountHost() and only updates it in
+//    update() via `set()`. Fields that are being typed into are never
+//    overwritten by `set()`, so a state change never costs any input.
+//  - Space, Z etc. do nothing while an input field has the focus (the core
+//    handles that). Ctrl+Z also stays the field's normal undo.
+//  - Typed drafts that have not been submitted are kept in the browser
+//    (localStorage). A reload or a window crash does not lose them.
+//    The draft stays until the game calls `clear()`, ideally only once the
+//    state shows that the server accepted the input. If the server rejects
+//    it (api.fail), nothing is lost.
+//  - What the host submits goes to the server as a normal action. There it is
+//    checked with api.cleanText / api.cleanInt and saved, so saving, restoring
+//    and undo work like for everything else.
 import { h } from './dom.js';
 
 const DRAFT_PREFIX = 'qn-draft:';
@@ -38,11 +38,11 @@ function writeDraft(key, value) {
     if (value == null) localStorage.removeItem(DRAFT_PREFIX + key);
     else localStorage.setItem(DRAFT_PREFIX + key, JSON.stringify(value));
   } catch {
-    // Speicher blockiert → ohne Entwurf weiterarbeiten
+    // Storage blocked → carry on without a draft
   }
 }
 
-/** Beschriftetes Eingabefeld. type: 'text' | 'number' */
+/** Labelled input field. type: 'text' | 'number' */
 export function field({ label, type = 'text', value = '', placeholder = '', maxlength, min, max, onInput, onEnter, className = '' }) {
   const input = h('input', {
     type: type === 'number' ? 'number' : 'text',
@@ -70,7 +70,7 @@ export function field({ label, type = 'text', value = '', placeholder = '', maxl
     el,
     input,
     get: () => input.value,
-    /** Wert setzen, aber nicht, solange darin getippt wird. */
+    /** Set the value, but not while it is being typed into. */
     set(v) {
       if (document.activeElement === input) return;
       const text = String(v ?? '');
@@ -84,25 +84,25 @@ export const textField = (opts) => field({ ...opts, type: 'text' });
 export const numberField = (opts) => field({ ...opts, type: 'number' });
 
 /**
- * Tabelle zum Eintippen von Zeilen (eine Zeile pro Papierkarte).
+ * Table for typing in rows (one row per paper card).
  *
  *   const editor = rowsEditor({
- *     draftKey: `${ctx.formatId}:antworten`,        // optional, rettet den Entwurf
+ *     draftKey: `${ctx.formatId}:answers`,          // optional, saves the draft
  *     columns: [
- *       { key: 'name', label: 'Name / Nr.', type: 'text', placeholder: 'z. B. 3' },
- *       { key: 'text', label: 'Antwort', type: 'text', wide: true },
+ *       { key: 'name', label: 'Name / No.', type: 'text', placeholder: 'e.g. 3' },
+ *       { key: 'text', label: 'Answer', type: 'text', wide: true },
  *     ],
  *     minRows: 5,
- *     submitLabel: 'Übernehmen',
+ *     submitLabel: 'Save',
  *     onSubmit(rows) { ctx.send('saveAnswers', { rows }); },   // rows: [{ name, text }, …]
  *   });
  *   root.append(editor.el);
  *
- * Enter springt ins nächste Feld, in der letzten Spalte der letzten Zeile
- * legt Enter eine neue Zeile an. Komplett leere Zeilen werden beim Abschicken
- * ignoriert. Zahlenspalten liefern Zahlen (leer = null).
+ * Enter jumps to the next field; in the last column of the last row, Enter
+ * adds a new row. Completely empty rows are ignored on submit. Number columns
+ * return numbers (empty = null).
  */
-export function rowsEditor({ columns, draftKey, minRows = 3, submitLabel = 'Übernehmen', onSubmit }) {
+export function rowsEditor({ columns, draftKey, minRows = 3, submitLabel = 'Save', onSubmit }) {
   const body = h('div', { class: 'rows-body' });
   const rows = []; // [{ el, inputs: { key: input } }]
 
@@ -148,7 +148,7 @@ export function rowsEditor({ columns, draftKey, minRows = 3, submitLabel = 'Übe
       });
       return input;
     });
-    const remove = h('button', { class: 'btn btn-small', type: 'button', title: 'Zeile entfernen', onClick: () => removeRow(row) }, '×');
+    const remove = h('button', { class: 'btn btn-small', type: 'button', title: 'Remove row', onClick: () => removeRow(row) }, '×');
     const el = h('div', { class: 'rows-row' }, cells, remove);
     const row = { el, inputs };
     rows.push(row);
@@ -190,7 +190,7 @@ export function rowsEditor({ columns, draftKey, minRows = 3, submitLabel = 'Übe
     return true;
   }
 
-  const addBtn = h('button', { class: 'btn btn-small', type: 'button', onClick: () => addRow() }, 'Zeile hinzufügen');
+  const addBtn = h('button', { class: 'btn btn-small', type: 'button', onClick: () => addRow() }, 'Add row');
   const submitBtn = h('button', { class: 'btn btn-primary', type: 'button', onClick: submit }, submitLabel);
   const el = h('div', { class: 'rows-editor' }, head, body, h('div', { class: 'rows-actions' }, addBtn, submitBtn));
 
@@ -198,14 +198,14 @@ export function rowsEditor({ columns, draftKey, minRows = 3, submitLabel = 'Übe
 
   return {
     el,
-    /** Zeilen abschicken (wie der Knopf). Gibt false zurück, wenn alles leer ist. */
+    /** Submit the rows (like the button). Returns false if everything is empty. */
     submit,
-    /** Eingaben und gespeicherten Entwurf löschen (z. B. nach erfolgreichem Speichern). */
+    /** Clear the inputs and the saved draft (e.g. after saving successfully). */
     clear() {
       fill([]);
       writeDraft(draftKey, null);
     },
-    /** Zeilen von außen setzen (z. B. zum Korrigieren bereits gespeicherter Eingaben). */
+    /** Set rows from outside (e.g. to correct input that was already saved). */
     setRows: (data) => {
       fill(data);
       save();

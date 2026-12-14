@@ -1,11 +1,11 @@
-/* Schriften – lokal aus node_modules, werden beim Build mitgepackt (offline-fähig) */
+/* Fonts – local from node_modules, bundled at build time (works offline) */
 @import '@fontsource-variable/archivo/wdth.css';
 @import '@fontsource-variable/archivo/wdth-italic.css';
 @import '@fontsource/space-mono/400.css';
 @import '@fontsource/space-mono/700.css';
 
 :root {
-  /* Grundfarben (Flyer) */
+  /* Base colors (flyer) */
   --night: #0e1626;
   --night-2: #16213a;
   --night-3: #1f2c49;
@@ -15,7 +15,7 @@
   --line: rgba(244, 241, 234, 0.14);
   --red: #c9362e;
 
-  /* Testbild-Palette */
+  /* Test-card palette */
   --tb-grey: #c9c6bd;
   --tb-yellow: #d8c12f;
   --tb-cyan: #3db2be;
@@ -52,7 +52,7 @@ body {
   text-rendering: optimizeLegibility;
 }
 
-/* Titel: kursiv, sehr fett, breit */
+/* Titles: italic, very bold, wide */
 .display {
   font-family: var(--font-display);
   font-style: italic;
@@ -63,7 +63,7 @@ body {
   line-height: 0.95;
 }
 
-/* Labels und Zahlen */
+/* Labels and numbers */
 .mono {
   font-family: var(--font-mono);
 }
@@ -79,7 +79,7 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
-/* Testbild-Streifen (flache Farbblöcke) */
+/* Test-card stripes (flat color blocks) */
 .testbars {
   display: flex;
   gap: 0;

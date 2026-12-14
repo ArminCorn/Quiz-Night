@@ -1,8 +1,8 @@
-// Nach jedem Format, in zwei Schritten:
-//  1. Formatsieger-Screen: wer hat das Format gewonnen (Formatpunkte)?
-//  2. Zwischenstand: Gesamtstand vorher + Globalpunkte als „+N“. Leertaste
-//     übernimmt: die „+N“ wandern hoch, die Zahlen zählen hoch, danach
-//     erscheint, wer insgesamt führt.
+// After every game, in two steps:
+//  1. Game winner screen: who won the game (game points)?
+//  2. Standings: overall standings before + global points as "+N". Space
+//     adds them: the "+N" move up, the numbers count up, then it shows who
+//     leads overall.
 import { countUp, fitText, formatNumber, h, replay, setCount, setText } from '../core/dom.js';
 
 const TEAMS = ['A', 'B'];
@@ -12,7 +12,7 @@ const COUNT_DURATION = 1700;
 const testbars = () => h('div', { class: 'testbars summary-bars', 'aria-hidden': 'true' }, Array.from({ length: 7 }, () => h('span')));
 
 export function createSummaryScene() {
-  // ---------------------------------------------- Schritt 1: Formatsieger
+  // ---------------------------------------------- Step 1: game winner
   const rKicker = h('div', { class: 'summary-kicker label' }, h('span', { class: 'summary-swatch' }), h('span', { class: 'r-kicker-text' }));
   const rTitle = h('h1', { class: 'result-title display' });
   const rCols = {};
@@ -34,7 +34,7 @@ export function createSummaryScene() {
     rNote,
   );
 
-  // ---------------------------------------------- Schritt 2: Zwischenstand
+  // ---------------------------------------------- Step 2: standings
   const kicker = h('div', { class: 'summary-kicker label' }, h('span', { class: 'summary-swatch' }), h('span', { class: 's-kicker-text' }));
   const leader = h('div', { class: 'summary-leader label' });
   const cols = {};
@@ -49,7 +49,7 @@ export function createSummaryScene() {
   const standingsEl = h(
     'div',
     { class: 'summary-step summary-standings' },
-    h('div', { class: 'summary-head' }, kicker, h('h1', { class: 'summary-title display' }, 'Zwischenstand'), testbars()),
+    h('div', { class: 'summary-head' }, kicker, h('h1', { class: 'summary-title display' }, 'Standings'), testbars()),
     h('div', { class: 'summary-teams' }, column('A'), h('div', { class: 'summary-sep display' }, ':'), column('B')),
     leader,
   );
@@ -67,15 +67,15 @@ export function createSummaryScene() {
 
   function leaderText(view) {
     const { A, B } = view.totalPoints;
-    if (A === B) return 'Gleichstand';
+    if (A === B) return 'Tied';
     const team = A > B ? 'A' : 'B';
     const diff = Math.abs(A - B);
-    return `${view.teams[team]} führt mit ${diff} ${diff === 1 ? 'Punkt' : 'Punkten'}`;
+    return `${view.teams[team]} leads by ${diff} ${diff === 1 ? 'point' : 'points'}`;
   }
 
   function updateResult(view, s, animate) {
-    setText(rKicker.lastChild, `${s.formatName} · Ergebnis`);
-    const title = s.winner ? `${view.teams[s.winner]} gewinnt` : 'Gleichstand';
+    setText(rKicker.lastChild, `${s.formatName} · Result`);
+    const title = s.winner ? `${view.teams[s.winner]} wins` : 'Tie';
     if (rTitle.textContent !== title) {
       setText(rTitle, title);
       fitText(rTitle, { max: 150, min: 60 });
@@ -87,7 +87,7 @@ export function createSummaryScene() {
       rCols[team].points.classList.toggle('is-winner', s.winner === team);
     }
     const value = Math.max(s.add.A, s.add.B);
-    setText(rNote, s.winner ? `+${value} Globalpunkte für ${view.teams[s.winner]}` : `+${value} Globalpunkte für beide Teams`);
+    setText(rNote, s.winner ? `+${value} global points for ${view.teams[s.winner]}` : `+${value} global points for both teams`);
     if (animate) {
       replay(rTitle, 'is-revealing');
       for (const team of TEAMS) replay(rCols[team].points, 'is-rising');
@@ -96,16 +96,16 @@ export function createSummaryScene() {
   }
 
   function updateStandings(view, s, animate) {
-    setText(kicker.lastChild, `nach ${s.formatName}`);
+    setText(kicker.lastChild, `after ${s.formatName}`);
     for (const team of TEAMS) {
       setText(cols[team].name, view.teams[team]);
-      setText(cols[team].add, `+${formatNumber(s.add[team])} Globalpunkte`);
+      setText(cols[team].add, `+${formatNumber(s.add[team])} global points`);
       cols[team].add.classList.toggle('is-zero', s.add[team] === 0);
     }
     setText(leader, leaderText(view));
 
     if (s.applied === shownApplied) {
-      // Nur Namen/Korrekturen geändert – Zahlen direkt setzen, falls keine Animation läuft
+      // Only names/corrections changed – set the numbers directly if no animation is running
       if (!timers.length) for (const team of TEAMS) setCount(cols[team].total, s.applied ? view.totalPoints[team] : s.before[team]);
       return;
     }

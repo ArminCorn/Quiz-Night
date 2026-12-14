@@ -1,22 +1,27 @@
 {
   "title": "Quiz Night",
-  "subtitle": "18.12.2026",
+  "subtitle": "2 Teams. 6 Games. 1 Winner.",
   "teams": {
     "A": "Team A",
     "B": "Team B"
   },
-  "formatOrder": [
-    "kategorien",
-    "quiz",
-    "laender",
-    "wavelength",
-    "bluff",
-    "familyfeud"
+  "gameOrder": [
+    "last-one-talking",
+    "countrivia",
+    "jam-session",
+    "board-meeting",
+    "same-frequency",
+    "survey-says"
   ],
-  "globalpunkte": {
-    "_hinweis": "PLATZHALTER – Werte stehen noch nicht fest. Wer ein Format mit mehr Formatpunkten gewinnt, bekommt 'sieger' Globalpunkte, der Verlierer 0, bei Gleichstand beide. Abweichend pro Format z. B. \"formate\": { \"familyfeud\": 20 }.",
-    "sieger": 10,
-    "formate": {}
+  "halfTimeAfterGame": 3,
+  "globalPoints": {
+    "_note": "Global points for the winner of each game (both teams on a tie). A game missing here gives its game number.",
+    "last-one-talking": 1,
+    "countrivia": 2,
+    "jam-session": 3,
+    "board-meeting": 4,
+    "same-frequency": 5,
+    "survey-says": 6
   },
   "buzzer": {
     "keys": { "A": "a", "B": "l" }

@@ -1,11 +1,11 @@
-// Quiz Night – lokaler Server
+// Quiz Night – local server
 //
-// - liefert die Seiten aus (/screen, /host) – nur auf diesem Laptop (127.0.0.1)
-// - hält den Spielzustand zentral und synchronisiert alle Fenster per WebSocket (/ws)
-// - speichert den Stand laufend in data/state.json
+// - serves the pages (/screen, /host) – only on this laptop (127.0.0.1)
+// - keeps the game state centrally and syncs all windows via WebSocket (/ws)
+// - saves the state continuously to data/state.json
 //
-// Start: `npm start` (baut das Frontend und startet den Server)
-// Entwicklung: `npm run dev` (Vite mit Hot Reload, ohne Build)
+// Start: `npm start` (builds the frontend and starts the server)
+// Development: `npm run dev` (Vite with hot reload, no build)
 import express from 'express';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { createServer } from 'node:http';
@@ -24,22 +24,22 @@ const PAGES = { '/': 'index.html', '/screen': 'screen/index.html', '/host': 'hos
 const AUDIO_EXT = new Set(['.mp3', '.ogg', '.wav', '.m4a', '.aac', '.webm', '.flac']);
 
 const config = loadConfig();
-const registry = await loadRegistry({ formatsDir: join(ROOT, 'formats'), formatOrder: config.formatOrder });
-const engine = createEngine(registry, { globalpunkte: config.globalpunkte });
+const registry = await loadRegistry({ formatsDir: join(ROOT, 'formats'), formatOrder: config.gameOrder });
+const engine = createEngine(registry, { globalPoints: config.globalPoints, halfTimeAfterGame: config.halfTimeAfterGame });
 const dataDir = process.env.QUIZ_DATA_DIR ? resolve(process.env.QUIZ_DATA_DIR) : join(ROOT, 'data');
 const store = createStore({ dataDir, engine, config });
 const settings = createSettingsStore({ dataDir, config });
 
-// Buzzer-Testmodus: solange der Testscreen im Gamemaster-Fenster offen ist,
-// lösen Buzzer im Spiel nichts aus. Gilt nur, solange dieses Fenster verbunden ist.
+// Buzzer test mode: while the test screen in the host window is open, buzzers
+// do nothing in the game. Only applies while that window is connected.
 let buzzerTestOwner = null;
 
 // ---------------------------------------------------------------- HTTP
 
-// Der Server ist nur über localhost erreichbar. Zusätzlich werden Anfragen mit
-// fremdem Host-/Origin-Header abgelehnt, damit keine andere Webseite im Browser
-// des Laptops den Spielstand steuern kann (Schutz vor DNS-Rebinding und
-// Cross-Site-WebSocket).
+// The server is only reachable via localhost. In addition, requests with a
+// foreign Host/Origin header are rejected so that no other website in the
+// laptop's browser can control the game (protection against DNS rebinding and
+// cross-site WebSocket).
 const LOCAL_HOSTS = new Set(['localhost', '127.0.0.1', '[::1]']);
 function hostnameOf(value) {
   try {
@@ -58,15 +58,15 @@ const server = createServer(app);
 app.disable('x-powered-by');
 app.use((req, res, next) => {
   if (isLocalHost(req.headers.host)) return next();
-  res.status(403).type('text').send('Quiz Night ist nur über localhost erreichbar.');
+  res.status(403).type('text').send('Quiz Night is only reachable via localhost.');
 });
 
-// Allgemeine Einstellungen für alle Ansichten (Titel usw.)
+// General settings for all views (title etc.)
 app.get('/api/config', (req, res) => {
   res.json({ title: config.title, subtitle: config.subtitle });
 });
 
-// Sound-Manifest: welche Dateien liegen in sounds/? (Name ohne Endung → URL)
+// Sound manifest: which files are in sounds/? (name without extension → URL)
 const soundsDir = join(ROOT, 'sounds');
 app.get('/api/sounds', (req, res) => {
   const manifest = {};
@@ -88,7 +88,7 @@ if (DEV) {
     server: { middlewareMode: true, hmr: { server } },
     appType: 'mpa',
   });
-  // /screen → /screen/ (relative Pfade der Unterseiten brauchen den Schrägstrich)
+  // /screen → /screen/ (relative paths of the sub pages need the trailing slash)
   app.use((req, res, next) => {
     const [path, query] = req.url.split('?');
     if (PAGES[path] && path !== '/') return res.redirect(`${path}/${query ? `?${query}` : ''}`);
@@ -98,13 +98,13 @@ if (DEV) {
 } else {
   const dist = join(ROOT, 'dist');
   if (!existsSync(join(dist, 'index.html'))) {
-    console.warn('\n[web] Kein Build gefunden (Ordner dist/). Bitte mit `npm start` starten.\n');
+    console.warn('\n[web] No build found (folder dist/). Please start with `npm start`.\n');
   }
   for (const [route, file] of Object.entries(PAGES)) {
     app.get(route, (req, res) => {
       const target = join(dist, file);
       if (existsSync(target)) res.set('Cache-Control', 'no-cache').sendFile(target);
-      else res.status(503).type('text').send('Frontend nicht gebaut. Bitte mit `npm start` starten.');
+      else res.status(503).type('text').send('Frontend not built. Please start with `npm start`.');
     });
   }
   app.use(express.static(dist, { index: false }));
@@ -116,7 +116,7 @@ const wss = new WebSocketServer({ noServer: true, maxPayload: 64 * 1024 });
 let seq = 0;
 
 server.on('upgrade', (req, socket, head) => {
-  if (new URL(req.url, 'http://x').pathname !== '/ws') return; // z. B. Vite-HMR im Dev-Modus
+  if (new URL(req.url, 'http://x').pathname !== '/ws') return; // e.g. Vite HMR in dev mode
   const origin = req.headers.origin;
   if (!isLocalHost(req.headers.host) || (origin && !isLocalHost(origin))) {
     socket.write('HTTP/1.1 403 Forbidden\r\nConnection: close\r\n\r\n');
@@ -176,13 +176,27 @@ wss.on('connection', (ws) => {
     }
 
     if (msg.t === 'settings') {
-      if (ws.role !== 'host') return sendError(ws, 'Nur die Gamemaster-Ansicht darf Einstellungen ändern.');
+      if (ws.role !== 'host') return sendError(ws, 'Only the host view may change settings.');
       try {
         settings.updateBuzzer(msg.buzzer ?? {});
         broadcastSettings();
       } catch (err) {
         sendError(ws, err.message);
-        ws.send(settingsMessage()); // Anzeige auf den gespeicherten Stand zurücksetzen
+        ws.send(settingsMessage()); // reset the display to the saved settings
+      }
+      return;
+    }
+
+    // Content check of a game (e.g. all countries at a glance) – host only, never on the TV
+    if (msg.t === 'check') {
+      if (ws.role !== 'host') return sendError(ws, 'Only the host view may check content.');
+      const id = String(msg.id ?? '');
+      const mod = registry.module(id);
+      if (typeof mod?.checkView !== 'function') return sendError(ws, 'This game has no content check.');
+      try {
+        ws.send(JSON.stringify({ t: 'check', id, data: mod.checkView(registry.loadContent(id)) }));
+      } catch (err) {
+        sendError(ws, err.message);
       }
       return;
     }
@@ -197,11 +211,11 @@ wss.on('connection', (ws) => {
 
     if (msg.t === 'action') {
       const isBuzz = msg.scope === 'core' && msg.name === 'buzz';
-      // Das Beamer-Fenster liest die Buzzer als Rückfallebene mit, darf aber nur buzzern.
+      // The screen window also reads the buzzers as a fallback, but may only buzz.
       if (ws.role !== 'host' && !(ws.role === 'screen' && isBuzz)) {
-        return sendError(ws, 'Nur die Gamemaster-Ansicht darf steuern.');
+        return sendError(ws, 'Only the host view may control the game.');
       }
-      if (isBuzz && buzzerTestOwner) return; // Testscreen offen → Buzz zählt nicht
+      if (isBuzz && buzzerTestOwner) return; // test screen open → buzz does not count
       try {
         const result = store.dispatch({ scope: msg.scope, name: msg.name, payload: msg.payload });
         if (result.changed) broadcast(result);
@@ -217,7 +231,7 @@ function sendError(ws, message) {
   if (ws.readyState === 1) ws.send(JSON.stringify({ t: 'error', message }));
 }
 
-// Tote Verbindungen aufräumen
+// Clean up dead connections
 const heartbeat = setInterval(() => {
   for (const ws of wss.clients) {
     if (!ws.isAlive) {
@@ -233,11 +247,11 @@ wss.on('close', () => clearInterval(heartbeat));
 // ---------------------------------------------------------------- Start
 
 const port = process.env.PORT != null ? Number(process.env.PORT) : config.port;
-const HOST = '127.0.0.1'; // bewusst nur lokal: kein WLAN, keine anderen Geräte
+const HOST = '127.0.0.1'; // deliberately local only: no Wi-Fi, no other devices
 server.on('error', (err) => {
   if (err.code === 'EADDRINUSE') {
-    console.error(`\nPort ${port} ist schon belegt. Läuft Quiz Night bereits in einem anderen Fenster?`);
-    console.error('Entweder das andere Fenster schließen oder in config.json einen anderen "port" eintragen.\n');
+    console.error(`\nPort ${port} is already in use. Is Quiz Night already running in another window?`);
+    console.error('Either close the other window or set a different "port" in config.json.\n');
     process.exit(1);
   }
   throw err;
@@ -247,34 +261,35 @@ server.listen(port, HOST, () => {
   const actual = server.address().port;
   const playable = registry.order.filter((f) => f.playable).map((f) => f.name);
   console.log('');
-  console.log(`  QUIZ NIGHT läuft${DEV ? ' (Entwicklungsmodus)' : ''}`);
+  console.log(`  QUIZ NIGHT is running${DEV ? ' (development mode)' : ''}`);
   console.log('');
-  console.log(`  Gamemaster (Laptop):   http://localhost:${actual}/host`);
-  console.log(`  Beamer (Vollbild):     http://localhost:${actual}/screen`);
-  console.log('  Nur auf diesem Laptop erreichbar. Kein WLAN und kein Internet nötig.');
+  console.log(`  Host (laptop):         http://localhost:${actual}/host`);
+  console.log(`  TV (full screen):      http://localhost:${actual}/screen`);
+  console.log('  Only reachable on this laptop. No Wi-Fi and no internet needed.');
   console.log('');
-  console.log(`  Spielbare Formate: ${playable.join(', ') || '–'}`);
-  console.log(store.restored ? '  Letzter Spielstand wiederhergestellt.' : '  Neues Spiel angelegt.');
-  console.log('  Beenden mit Strg+C');
+  console.log(`  Playable games: ${playable.join(', ') || '–'}`);
+  console.log(store.restored ? '  Last game state restored.' : '  New game created.');
+  console.log('  Stop with Ctrl+C');
   console.log('');
 });
 
 for (const signal of ['SIGINT', 'SIGTERM']) {
   process.on(signal, () => {
-    console.log('\nQuiz Night wird beendet. Der Spielstand ist gespeichert.');
+    console.log('\nQuiz Night is shutting down. The game state is saved.');
     process.exit(0);
   });
 }
 
-// ---------------------------------------------------------------- Hilfen
+// ---------------------------------------------------------------- Helpers
 
 function loadConfig() {
   const defaults = {
     title: 'Quiz Night',
     subtitle: '',
     teams: { A: 'Team A', B: 'Team B' },
-    formatOrder: [],
-    globalpunkte: { sieger: 10, formate: {} },
+    gameOrder: [],
+    halfTimeAfterGame: null,
+    globalPoints: {},
     port: 3000,
   };
   const file = join(ROOT, 'config.json');
@@ -283,7 +298,7 @@ function loadConfig() {
     const user = JSON.parse(readFileSync(file, 'utf8'));
     return { ...defaults, ...user, teams: { ...defaults.teams, ...(user.teams ?? {}) } };
   } catch (err) {
-    console.error(`config.json ist kein gültiges JSON: ${err.message}`);
+    console.error(`config.json is not valid JSON: ${err.message}`);
     process.exit(1);
   }
 }

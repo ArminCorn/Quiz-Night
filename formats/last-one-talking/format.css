@@ -1,0 +1,288 @@
+/* Last One Talking – all classes use the prefix lot- */
+
+/* ------------------------------------------------ Screen */
+
+.lot-screen {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.lot-waiting {
+  font-size: 28px;
+  letter-spacing: 0.3em;
+  color: var(--paper-faint);
+}
+.lot-card {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 34px;
+  text-align: center;
+}
+.lot-kicker {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  font-size: 24px;
+  letter-spacing: 0.32em;
+  color: var(--fc);
+}
+.lot-kicker-bar {
+  width: 56px;
+  height: 10px;
+  background: var(--fc);
+}
+.lot-title {
+  width: 100%;
+  padding: 0.06em 0;
+  font-size: 168px;
+  line-height: 1;
+  text-align: center;
+  transition: opacity 0.6s ease;
+}
+.lot-card.is-decided .lot-title {
+  opacity: 0.42;
+}
+.lot-result {
+  padding: 12px 24px 11px;
+  background: var(--red);
+  color: var(--paper);
+  font-size: 28px;
+  letter-spacing: 0.2em;
+}
+
+.lot-result.is-placeholder {
+  visibility: hidden;
+}
+/* "Team A starts" – below the category */
+.lot-starter {
+  padding: 10px 22px 9px;
+  border: 2px solid var(--paper-faint);
+  color: var(--paper);
+  font-size: 28px;
+  letter-spacing: 0.2em;
+}
+.lot-card.is-decided .lot-starter {
+  opacity: 0.42;
+}
+.lot-starter.is-revealing {
+  animation: lot-rise 0.5s 0.5s var(--ease-out) both;
+}
+
+.lot-kicker.is-revealing {
+  animation: lot-rise 0.5s var(--ease-out) both;
+}
+.lot-title.is-revealing {
+  animation: lot-wipe 0.8s 0.1s var(--ease-out) both;
+}
+.lot-result.is-appearing {
+  animation: lot-rise 0.5s var(--ease-out) both;
+}
+.lot-result.is-appearing.is-delayed {
+  animation-delay: 2.8s;
+}
+
+/* "Team A +7 · Team B +5" banner – across the full width, text inside the safe area */
+.lot-banner {
+  position: absolute;
+  z-index: 5;
+  left: -120px;
+  right: -120px;
+  top: 50%;
+  height: 210px;
+  margin-top: -105px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--red);
+  visibility: hidden;
+}
+.lot-banner-text {
+  display: block;
+  width: 1680px; /* inside the safe area */
+  overflow: hidden;
+  white-space: nowrap;
+  text-align: center;
+  text-transform: uppercase;
+  font-size: 96px;
+  color: var(--paper);
+}
+.lot-banner.is-playing {
+  visibility: visible;
+  animation: lot-banner 3.1s both;
+}
+.lot-banner.is-playing .lot-banner-text {
+  animation: lot-banner-text 3.1s both;
+}
+
+@keyframes lot-rise {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+}
+@keyframes lot-wipe {
+  from {
+    clip-path: inset(-20% 100% -20% -20%);
+    transform: translateX(-50px);
+  }
+  to {
+    clip-path: inset(-20% -20% -20% -20%);
+    transform: none;
+  }
+}
+@keyframes lot-banner {
+  0% {
+    clip-path: inset(0 100% 0 0);
+    animation-timing-function: var(--ease-out);
+  }
+  14% {
+    clip-path: inset(0 0 0 0);
+  }
+  84% {
+    clip-path: inset(0 0 0 0);
+    animation-timing-function: var(--ease-in-out);
+  }
+  100% {
+    clip-path: inset(0 0 0 100%);
+  }
+}
+@keyframes lot-banner-text {
+  0% {
+    transform: translateX(-90px);
+    animation-timing-function: var(--ease-out);
+  }
+  24%,
+  100% {
+    transform: none;
+  }
+}
+
+/* ------------------------------------------------ Host */
+
+.lot-h-block {
+  padding: 14px 0;
+  border-bottom: 1px solid var(--line);
+}
+.lot-h-block:last-child {
+  border-bottom: 0;
+}
+.lot-h-now {
+  padding-top: 0;
+}
+.lot-h-label {
+  margin-bottom: 6px;
+  font-size: 11px;
+  color: var(--paper-dim);
+}
+.lot-h-current {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-weight: 900;
+  font-stretch: 112%;
+  font-size: 32px;
+  line-height: 1.15;
+}
+.lot-h-current.is-empty,
+.lot-h-next.is-empty {
+  font-family: var(--font-mono);
+  font-style: normal;
+  font-weight: 400;
+  font-size: 15px;
+  color: var(--paper-dim);
+}
+.lot-h-starter {
+  margin-top: 6px;
+  font-weight: 700;
+  font-size: 17px;
+}
+.lot-h-note {
+  margin-top: 8px;
+  padding: 6px 10px;
+  background: rgba(216, 193, 47, 0.14);
+  font-size: 15px;
+}
+.lot-h-status {
+  margin-top: 10px;
+  color: var(--paper-dim);
+  font-size: 14px;
+}
+.lot-h-status.is-running {
+  color: var(--tb-yellow);
+}
+.lot-h-form {
+  display: grid;
+  grid-template-columns: 1fr 1fr auto;
+  gap: 12px;
+  align-items: end;
+}
+@media (max-width: 700px) {
+  .lot-h-form {
+    grid-template-columns: 1fr;
+  }
+}
+.lot-h-form .form-input {
+  font-size: 22px;
+  font-weight: 700;
+}
+.lot-h-form .form-input:disabled {
+  opacity: 0.4;
+}
+.lot-h-save {
+  padding: 12px 18px;
+}
+.lot-h-formhint {
+  margin-top: 8px;
+  color: var(--paper-dim);
+  font-size: 13px;
+}
+.lot-h-next {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-stretch: 108%;
+  font-size: 20px;
+}
+.lot-h-nextinfo {
+  margin-top: 4px;
+  color: var(--paper-dim);
+  font-size: 14px;
+}
+.lot-h-results {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+.lot-h-results th {
+  padding: 4px 6px;
+  text-align: left;
+  font: 700 11px/1.2 var(--font-mono);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--paper-dim);
+  border-bottom: 1px solid var(--line);
+}
+.lot-h-results td {
+  padding: 4px 6px;
+  border-bottom: 1px solid var(--line);
+}
+.lot-h-results .num {
+  font-variant-numeric: tabular-nums;
+}
+.lot-h-sum td {
+  font-weight: 700;
+  border-bottom: 0;
+}
+.lot-h-rules {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  color: var(--paper-dim);
+  font-size: 14px;
+}
+.lot-h-rules .label {
+  font-size: 11px;
+}

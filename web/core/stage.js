@@ -1,5 +1,5 @@
-// Die Beamer-Bühne ist immer 1920×1080 groß und wird passend skaliert
-// (16:9, mit Rand in Nachtblau, falls das Fenster ein anderes Format hat).
+// The TV stage is always 1920×1080 and is scaled to fit
+// (16:9, with a night-blue border if the window has a different aspect ratio).
 
 export const STAGE_W = 1920;
 export const STAGE_H = 1080;

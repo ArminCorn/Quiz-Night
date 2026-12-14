@@ -1,25 +1,25 @@
-// Buzzer-Eingang über die Gamepad-API.
+// Buzzer input via the Gamepad API.
 //
-// Die Arcade-Buttons hängen an einem USB-Encoder, der sich im Browser als
-// EIN Gamepad mit mehreren Knöpfen meldet. Welcher Knopf zu welchem Team
-// gehört, steht in den Einstellungen (Buzzer-Testscreen im Gamemaster-Fenster).
+// The arcade buttons are connected to a USB encoder that shows up in the
+// browser as ONE gamepad with several buttons. Which button belongs to which
+// team is stored in the settings (buzzer test screen in the host window).
 //
-// Wo wird gelesen?
-//  - Im Gamemaster-Fenster (hat am Abend den Fokus, dort wird getippt).
-//  - Zusätzlich im Beamer-Fenster als Rückfallebene: Liefert der Browser die
-//    Gamepad-Daten nur an eines der beiden Fenster, kommt der Buzz trotzdem an.
-//    Doppelte Meldungen schaden nicht – der erste gültige Buzz sperrt auf dem
-//    Server sofort alle weiteren.
-//  - Nicht in der Beamer-Vorschau (iframe) im Gamemaster-Fenster.
+// Where is it read?
+//  - In the host window (it has the focus during the evening; typing happens there).
+//  - Also in the screen window as a fallback: if the browser only delivers the
+//    gamepad data to one of the two windows, the buzz still arrives.
+//    Duplicate reports do no harm – the first valid buzz immediately locks
+//    all others on the server.
+//  - Not in the TV preview (iframe) inside the host window.
 //
-// Hinweise zur Gamepad-API:
-//  - Nur in „sicheren“ Seiten verfügbar. http://localhost zählt dazu.
-//  - Der Browser meldet ein Gamepad erst, nachdem einmal ein Knopf gedrückt
-//    wurde, während die Seite sichtbar war.
-//  - Chrome fragt Gamepads etwa alle 16 ms ab. Drücken beide Teams innerhalb
-//    desselben Abfragetakts, entscheidet das Los.
+// Notes on the Gamepad API:
+//  - Only available on "secure" pages. http://localhost counts as one.
+//  - The browser only reports a gamepad after a button has been pressed once
+//    while the page was visible.
+//  - Chrome polls gamepads about every 16 ms. If both teams press within the
+//    same polling cycle, a coin flip decides.
 
-const POLL_MS = 8; // zusätzlich zu requestAnimationFrame (läuft auch, wenn rAF gedrosselt ist)
+const POLL_MS = 8; // in addition to requestAnimationFrame (keeps running when rAF is throttled)
 
 export function gamepadSupported() {
   return typeof navigator !== 'undefined' && typeof navigator.getGamepads === 'function';
@@ -27,9 +27,9 @@ export function gamepadSupported() {
 
 /**
  * @param {object} handlers
- *   onTeam(team)               – zugeordneter Knopf eines Teams wurde gedrückt
- *   onButton({pad, button, name}) – irgendein Knopf wurde gedrückt (für „Zuordnen“)
- *   onChange(pads)             – Rohzustand hat sich geändert: [{ index, id, buttons: [bool] }]
+ *   onTeam(team)               – a team's assigned button was pressed
+ *   onButton({pad, button, name}) – any button was pressed (for "Assign")
+ *   onChange(pads)             – raw state changed: [{ index, id, buttons: [bool] }]
  */
 export function createGamepadReader({ onTeam, onButton, onChange } = {}) {
   let mapping = { A: null, B: null };
@@ -72,7 +72,7 @@ export function createGamepadReader({ onTeam, onButton, onChange } = {}) {
         const m = mapping[team];
         return m && rising.some((r) => r.pad === m.pad && r.button === m.button);
       });
-      // Beide im selben Abfragetakt gedrückt → Los entscheidet die Reihenfolge
+      // Both pressed in the same polling cycle → coin flip decides the order
       if (teams.length === 2 && Math.random() < 0.5) teams.reverse();
       for (const team of teams) onTeam?.(team);
     }
@@ -98,7 +98,7 @@ export function createGamepadReader({ onTeam, onButton, onChange } = {}) {
     setMapping(next) {
       mapping = { A: next?.A ?? null, B: next?.B ?? null };
     },
-    /** Aktueller Rohzustand (für die erste Anzeige im Testscreen). */
+    /** Current raw state (for the first display in the test screen). */
     snapshot: read,
     stop() {
       running = false;
@@ -109,8 +109,8 @@ export function createGamepadReader({ onTeam, onButton, onChange } = {}) {
   };
 }
 
-/** Lesbare Beschreibung einer Zuordnung. */
+/** Readable description of a mapping. */
 export function describeMapping(m) {
-  if (!m) return 'nicht zugeordnet';
-  return `Gamepad ${m.pad + 1} · Knopf ${m.button + 1}`;
+  if (!m) return 'not assigned';
+  return `Gamepad ${m.pad + 1} · button ${m.button + 1}`;
 }

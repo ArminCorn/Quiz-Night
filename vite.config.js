@@ -10,7 +10,7 @@ export default defineConfig({
   publicDir: false,
   resolve: {
     alias: {
-      // Formate importieren Kern-Helfer über '@core/...'
+      // Games import core helpers via '@core/...'
       '@core': resolve(web, 'core'),
     },
   },

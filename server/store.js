@@ -1,12 +1,12 @@
-// Zustand + Rückgängig-Verlauf + Speicherung auf der Platte.
+// State + undo history + saving to disk.
 //
-// Nach jeder Änderung wird data/state.json atomar geschrieben (erst in eine
-// Temp-Datei, dann umbenennen). So übersteht der Spielstand Neuladen,
-// Fensterabstürze und Server-Neustarts. Der Rückgängig-Verlauf wird mit
-// gespeichert, Rückgängig funktioniert also auch nach einem Neustart.
+// After every change, data/state.json is written atomically (first to a temp
+// file, then renamed). The game state survives reloads, window crashes and
+// server restarts. The undo history is saved too, so undo also works after a
+// restart.
 import { copyFileSync, existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { ActionError, createInitialState } from './engine.js';
+import { ActionError, createInitialState, STATE_VERSION } from './engine.js';
 
 const HISTORY_LIMIT = 100;
 
@@ -15,7 +15,7 @@ export function createStore({ dataDir, engine, config }) {
   const file = join(dataDir, 'state.json');
 
   let state;
-  let history = []; // [{ label, state }] – Zustand VOR der jeweiligen Aktion
+  let history = []; // [{ label, state }] – state BEFORE the respective action
   let restored = false;
 
   load();
@@ -24,17 +24,18 @@ export function createStore({ dataDir, engine, config }) {
     if (existsSync(file)) {
       try {
         const saved = JSON.parse(readFileSync(file, 'utf8'));
-        if (!saved?.state?.phase || !saved.state.teams) throw new Error('unbekanntes Format');
+        if (!saved?.state?.phase || !saved.state.teams) throw new Error('unknown format');
+        if (saved.state.version !== STATE_VERSION) throw new Error(`old version ${saved.state.version ?? 1}`);
         state = engine.sanitize(saved.state);
         history = Array.isArray(saved.history) ? saved.history.slice(-HISTORY_LIMIT) : [];
         restored = true;
         return;
       } catch (err) {
-        const broken = join(dataDir, `state.defekt-${timestamp()}.json`);
+        const broken = join(dataDir, `state.unusable-${timestamp()}.json`);
         try {
           copyFileSync(file, broken);
         } catch {}
-        console.error(`[state] Gespeicherter Stand unlesbar (${err.message}). Kopie: ${broken}. Starte neu.`);
+        console.error(`[state] Saved state not usable (${err.message}). Copy: ${broken}. Starting a new game.`);
       }
     }
     state = createInitialState(config);
@@ -48,14 +49,14 @@ export function createStore({ dataDir, engine, config }) {
       writeFileSync(tmp, JSON.stringify({ savedAt: new Date().toISOString(), state, history }));
       renameSync(tmp, file);
     } catch (err) {
-      console.error(`[state] Speichern fehlgeschlagen: ${err.message}`);
+      console.error(`[state] Saving failed: ${err.message}`);
     }
   }
 
   /**
-   * Führt eine Aktion aus.
-   * Rückgabe: { changed, effects, animate }
-   * Wirft ActionError bei ungültigen Aktionen.
+   * Runs an action.
+   * Returns: { changed, effects, animate }
+   * Throws ActionError for invalid actions.
    */
   function dispatch(action) {
     if (action.scope === 'core' && action.name === 'undo') return undo();
@@ -73,14 +74,14 @@ export function createStore({ dataDir, engine, config }) {
 
   function undo() {
     const entry = history.pop();
-    if (!entry) throw new ActionError('Nichts zum Rückgängigmachen.');
+    if (!entry) throw new ActionError('Nothing to undo.');
     state = engine.sanitize(entry.state);
     save();
     return { changed: true, effects: [], animate: false, undone: entry.label };
   }
 
   function newGame() {
-    // Alten Stand zur Sicherheit aufheben, Teamnamen behalten.
+    // Keep the old state as a backup, keep the team names.
     if (existsSync(file)) {
       try {
         copyFileSync(file, join(dataDir, `state.backup-${timestamp()}.json`));

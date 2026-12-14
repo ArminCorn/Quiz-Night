@@ -1,10 +1,10 @@
-// Sound-Modul mit benannten Platzhaltern.
+// Sound module with named placeholders.
 //
-// Die Dateien liegen im Ordner sounds/ (Dateiname = Soundname, z. B.
-// sounds/reveal.mp3). Der Server liefert unter /api/sounds die Liste der
-// vorhandenen Dateien. Fehlt eine Datei, passiert stillschweigend nichts.
+// The files live in the folder sounds/ (file name = sound name, e.g.
+// sounds/reveal.mp3). The server lists the available files under
+// /api/sounds. If a file is missing, nothing happens – silently.
 
-/** Bekannte Namen – Formate dürfen zusätzlich eigene verwenden. */
+/** Known names – games may use their own in addition. */
 export const SOUND_NAMES = ['formatIntro', 'reveal', 'roundEnd', 'correct', 'wrong', 'scoreUpdate', 'buzz'];
 
 const sounds = new Map();
@@ -20,7 +20,7 @@ export async function initSounds() {
       sounds.set(name, audio);
     }
   } catch {
-    // Kein Manifest → keine Sounds. Kein Fehler.
+    // No manifest → no sounds. Not an error.
   }
 }
 
@@ -33,10 +33,10 @@ export function playSound(name) {
   const base = sounds.get(name);
   if (!base) return;
   try {
-    // Kopie, damit derselbe Sound sich überlappen darf
+    // Copy, so the same sound may overlap
     const audio = base.cloneNode();
     audio.play()?.catch(() => {});
   } catch {
-    // Browser blockiert Ton (noch nicht ins Fenster geklickt) → still bleiben
+    // Browser blocks audio (window not clicked yet) → stay silent
   }
 }

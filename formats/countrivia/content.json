@@ -1,0 +1,227 @@
+{
+  "_note": "Countries for Countrivia. New country: npm run country -- DE (creates everything except the hint). Entries with [COUNTRY] or [HINT] are skipped in the game. Order here = order of play. The order of the colors does not matter, the screen sorts them by lightness.",
+  "introRules": ["Guess the country from four clues: flag colors, continent, outline, hint.", "Buzz once per clue – the earlier, the more points (100 · 75 · 55 · 40)."],
+  "points": [100, 75, 55, 40],
+  "countries": [
+    {
+      "iso": "JP",
+      "name": "Japan",
+      "continent": "Asia",
+      "colors": ["#BC002D", "#FFFFFF"],
+      "outline": "outlines/jp.svg",
+      "flag": "flags/jp.svg",
+      "hint": "4th biggest economy in the world",
+      "coreTerritoryOnly": true,
+      "example": false
+    },
+    {
+      "iso": "CU",
+      "name": "Cuba",
+      "continent": "North America",
+      "colors": ["#002A8F", "#CF142B", "#FFFFFF"],
+      "outline": "outlines/cu.svg",
+      "flag": "flags/cu.svg",
+      "hint": "Played a major role during the Cold War",
+      "coreTerritoryOnly": true,
+      "example": false
+    },
+    {
+      "iso": "SD",
+      "name": "Sudan",
+      "continent": "Africa",
+      "colors": ["#000000", "#007229", "#D21034", "#FFFFFF"],
+      "outline": "outlines/sd.svg",
+      "flag": "flags/sd.svg",
+      "hint": "Split apart from its southern part in 2011",
+      "coreTerritoryOnly": true,
+      "example": false
+    },
+    {
+      "iso": "AL",
+      "name": "Albania",
+      "continent": "Europe",
+      "colors": ["#000000", "#FF0000"],
+      "outline": "outlines/al.svg",
+      "flag": "flags/al.svg",
+      "hint": "Shows a Byzantine symbol on its flag",
+      "coreTerritoryOnly": true,
+      "example": false
+    },
+    {
+      "iso": "NZ",
+      "name": "New Zealand",
+      "continent": "Oceania",
+      "colors": ["#012169", "#C8102E", "#FFFFFF"],
+      "outline": "outlines/nz.svg",
+      "flag": "flags/nz.svg",
+      "hint": "First country to grant women the right to vote",
+      "coreTerritoryOnly": true,
+      "example": false
+    },
+    {
+      "iso": "VN",
+      "name": "Vietnam",
+      "continent": "Asia",
+      "colors": ["#DA251D", "#FFFF00"],
+      "outline": "outlines/vn.svg",
+      "flag": "flags/vn.svg",
+      "hint": "Home to the world's largest cave",
+      "coreTerritoryOnly": true,
+      "example": false
+    },
+    {
+      "iso": "SN",
+      "name": "Senegal",
+      "continent": "Africa",
+      "colors": ["#00853F", "#E31B23", "#FDEF42"],
+      "outline": "outlines/sn.svg",
+      "flag": "flags/sn.svg",
+      "hint": "Westernmost tip of mainland Africa",
+      "coreTerritoryOnly": true,
+      "example": false
+    },
+    {
+      "iso": "MY",
+      "name": "Malaysia",
+      "continent": "Asia",
+      "colors": ["#010066", "#CC0001", "#FFCC00", "#FFFFFF"],
+      "outline": "outlines/my.svg",
+      "flag": "flags/my.svg",
+      "hint": "Has a \"rotating monarchy\"",
+      "coreTerritoryOnly": false,
+      "example": false
+    },
+    {
+      "iso": "CH",
+      "name": "Switzerland",
+      "continent": "Europe",
+      "colors": ["#D52B1E", "#FFFFFF"],
+      "outline": "outlines/ch.svg",
+      "flag": "flags/ch.svg",
+      "hint": "Famous for cheese and banking",
+      "coreTerritoryOnly": true,
+      "example": false
+    },
+    {
+      "iso": "PA",
+      "name": "Panama",
+      "continent": "North America",
+      "colors": ["#005293", "#D21034", "#FFFFFF"],
+      "outline": "outlines/pa.svg",
+      "flag": "flags/pa.svg",
+      "hint": "Famous for a canal",
+      "coreTerritoryOnly": true,
+      "example": false
+    },
+    {
+      "iso": "PE",
+      "name": "Peru",
+      "continent": "South America",
+      "colors": ["#D91023", "#FFFFFF"],
+      "outline": "outlines/pe.svg",
+      "flag": "flags/pe.svg",
+      "hint": "Machu Picchu is in this country",
+      "coreTerritoryOnly": true,
+      "example": false
+    },
+    {
+      "iso": "BE",
+      "name": "Belgium",
+      "continent": "Europe",
+      "colors": ["#000000", "#ED2939", "#FAE042"],
+      "outline": "outlines/be.svg",
+      "flag": "flags/be.svg",
+      "hint": "Origin of French fries",
+      "coreTerritoryOnly": true,
+      "example": false
+    },
+    {
+      "iso": "MA",
+      "name": "Morocco",
+      "continent": "Africa",
+      "colors": ["#006233", "#C1272D"],
+      "outline": "outlines/ma.svg",
+      "flag": "flags/ma.svg",
+      "hint": "Separated from Spain by the Strait of Gibraltar",
+      "coreTerritoryOnly": true,
+      "example": false
+    },
+    {
+      "iso": "TH",
+      "name": "Thailand",
+      "continent": "Asia",
+      "colors": ["#2D2A4A", "#A51931", "#F4F5F8"],
+      "outline": "outlines/th.svg",
+      "flag": "flags/th.svg",
+      "hint": "The only country in its region that was never colonized",
+      "coreTerritoryOnly": true,
+      "example": false
+    },
+    {
+      "iso": "VE",
+      "name": "Venezuela",
+      "continent": "South America",
+      "colors": ["#00247D", "#CF142B", "#FFCC00", "#FFFFFF"],
+      "outline": "outlines/ve.svg",
+      "flag": "flags/ve.svg",
+      "hint": "Has the world's largest oil reserves",
+      "coreTerritoryOnly": true,
+      "example": false
+    },
+    {
+      "iso": "LT",
+      "name": "Lithuania",
+      "continent": "Europe",
+      "colors": ["#006A44", "#C1272D", "#FDB913"],
+      "outline": "outlines/lt.svg",
+      "flag": "flags/lt.svg",
+      "hint": "Southernmost of the Baltic states",
+      "coreTerritoryOnly": true,
+      "example": false
+    },
+    {
+      "iso": "GE",
+      "name": "Georgia",
+      "continent": "Asia",
+      "colors": ["#FF0000", "#FFFFFF"],
+      "outline": "outlines/ge.svg",
+      "flag": "flags/ge.svg",
+      "hint": "Joseph Stalin was born here",
+      "coreTerritoryOnly": true,
+      "example": false
+    },
+    {
+      "iso": "DZ",
+      "name": "Algeria",
+      "continent": "Africa",
+      "colors": ["#006233", "#D21034", "#FFFFFF"],
+      "outline": "outlines/dz.svg",
+      "flag": "flags/dz.svg",
+      "hint": "Largest country in Africa by area",
+      "coreTerritoryOnly": true,
+      "example": false
+    },
+    {
+      "iso": "LR",
+      "name": "Liberia",
+      "continent": "Africa",
+      "colors": ["#002868", "#BF0A30", "#FFFFFF"],
+      "outline": "outlines/lr.svg",
+      "flag": "flags/lr.svg",
+      "hint": "Former football star George Weah was its president",
+      "coreTerritoryOnly": true,
+      "example": false
+    },
+    {
+      "iso": "LU",
+      "name": "Luxembourg",
+      "continent": "Europe",
+      "colors": ["#ED2939", "#00A1DE", "#FFFFFF"],
+      "outline": "outlines/lu.svg",
+      "flag": "flags/lu.svg",
+      "hint": "The world's only remaining Grand Duchy, all public transport is free",
+      "coreTerritoryOnly": true,
+      "example": false
+    }
+  ]
+}
