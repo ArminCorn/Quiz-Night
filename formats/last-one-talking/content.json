@@ -1,17 +1,16 @@
 {
-  "_note": "EXAMPLE CONTENT: replace with real categories before the evening. The order here is the order of play. Each entry is either a text or an object with \"title\" and optionally \"hostNote\" (note for the host only).",
-  "introRules": [
-    "Take turns naming things that fit the category.",
-    "1 point per answer. Repeat one or take too long – you're out."
-  ],
+  "_note": "Categories for Last One Talking. The order here is the order of play; all categories are played. Each entry is either a text or an object with \"title\" and optionally \"hostNote\" (rule hint for the host only, never on the TV).",
+  "introRules": ["Take turns naming things that fit the category.", "1 point per answer. Repeat one or take too long – you're out."],
   "categories": [
-    "Example: Animals at the zoo",
-    "Example: Kinds of fruit",
-    {
-      "title": "Example: European capitals",
-      "hostNote": "Notes like this one are only visible to the host."
-    },
-    "Example: Things in the kitchen",
-    "Example: Sports played with a ball"
+    "Sports played with a ball",
+    "Pasta dishes",
+    "Brands of beer",
+    { "title": "Cities with >3M population", "hostNote": "Metropolitan area counts" },
+    "Former British colonies",
+    "\"Thank you\" in different languages",
+    "Characters in Harry Potter",
+    "Instruments",
+    "Landlocked countries",
+    "Pixar or Disney movies"
   ]
 }

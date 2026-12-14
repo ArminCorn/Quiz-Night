@@ -302,6 +302,7 @@ function createPlayPhase(v) {
   return {
     title: (x) => x.current.name,
     update: (x) => inner?.update(x.format, x),
+    command: (name) => inner?.command?.(name),
     destroy: () => inner?.destroy?.(),
   };
 }
@@ -394,7 +395,9 @@ function activeShortcuts(v) {
         label: resolveLabel(s.label, v),
         run: s.buzz
           ? () => buzz(s.buzz, 'manual')
-          : () => send(s.scope === 'core' ? 'core' : 'format', s.action, s.payload ?? {}),
+          : s.hostCommand
+            ? () => phase?.command?.(s.hostCommand) // handled by the game's own host UI (e.g. focus a field)
+            : () => send(s.scope === 'core' ? 'core' : 'format', s.action, s.payload ?? {}),
       });
     }
     // Only show the keyboard buzzers if the game uses buzzers

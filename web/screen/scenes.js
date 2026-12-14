@@ -154,7 +154,8 @@ function createPlayScene(view, ctx) {
     update(v, info) {
       const sub = client?.lowerThird ? client.lowerThird(v.format, v) : null;
       lowerThird.update(v, sub, { entrance: info.entering && info.animate, animate: info.animate });
-      scorebug.update(v, info);
+      const prevFormat = info.prev?.phase === 'play' && info.prev.current?.id === v.current.id ? info.prev.format : null;
+      scorebug.update(v, { ...info, delay: client?.scoreDelay?.(v.format, prevFormat) ?? 0 });
       inner?.update(v.format, v, info);
     },
     destroy() {

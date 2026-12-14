@@ -71,20 +71,27 @@ export function createScorebug() {
   const numA = h('span', { class: 'sb-num display num' });
   const numB = h('span', { class: 'sb-num display num' });
   const el = h('div', { class: 'scorebug' }, nameA, numA, h('span', { class: 'sb-sep' }, ':'), numB, nameB);
+  let timer = null;
 
   return {
     el,
-    update(view, { animate = false } = {}) {
+    // delay: a game may hold the new points back briefly (e.g. until its banner is gone)
+    update(view, { animate = false, delay = 0 } = {}) {
       setText(nameA, view.teams.A);
       setText(nameB, view.teams.B);
-      for (const [team, num] of [['A', numA], ['B', numB]]) {
-        const value = formatNumber(view.formatPoints[team]);
-        if (num.textContent !== value) {
-          const hadValue = num.textContent !== '';
-          setText(num, value);
-          if (animate && hadValue) replay(num, 'is-bumped');
+      clearTimeout(timer);
+      const apply = () => {
+        for (const [team, num] of [['A', numA], ['B', numB]]) {
+          const value = formatNumber(view.formatPoints[team]);
+          if (num.textContent !== value) {
+            const hadValue = num.textContent !== '';
+            setText(num, value);
+            if (animate && hadValue) replay(num, 'is-bumped');
+          }
         }
-      }
+      };
+      if (animate && delay > 0) timer = setTimeout(apply, delay);
+      else apply();
     },
   };
 }
