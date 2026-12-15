@@ -86,7 +86,7 @@ The picture is 16:9 and scales cleanly from 1920×1080 to 3840×2160 (Windows sc
 | 5 | Same Frequency | 5 |
 | 6 | Survey Says | 6 |
 
-Jam Session, Board Meeting, Same Frequency and Survey Says are **not built yet**: they appear in the chapter bar and are marked "not built yet" in the host; they cannot be started.
+Board Meeting, Same Frequency and Survey Says are **not built yet**: they appear in the chapter bar and are marked "not built yet" in the host; they cannot be started.
 
 **Flow of every game:**
 
@@ -110,19 +110,21 @@ Overview ──Space──▶ Intro (GAME 01, name, two rule lines)
 ### Half-Time Break
 
 - After the standings of **game 3**, Space automatically shows the **Half-Time Break** screen with the current standings. Space ends it.
-- The button **"Half-time break"** at the top of the host opens and closes it **at any time** (also mid-game – the game then continues exactly where it was). As long as Jam Session isn't built, use this button.
+- The button **"Half-time break"** at the top of the host opens and closes it **at any time** (also mid-game – the game then continues exactly where it was).
 - During the break, buzzers and game keys are paused.
 
 ### Keyboard shortcuts (host window)
 
-| Key | Last One Talking | Countrivia |
-|---|---|---|
-| `Space` | next step | next clue / reveal without a hit / next country |
-| `Enter` | enter the points (Enter → Team B → save) | – |
-| `R` / `F` | – | answer right / wrong |
-| `1` / `2` | – | manual buzz for Team A / B (if the hardware fails) |
-| `A` / `L` | – | keyboard buzzer Team A / B (changeable) |
-| `Z` | undo | undo |
+| Key | Last One Talking | Countrivia | Jam Session |
+|---|---|---|---|
+| `Space` | next step | next clue / reveal without a hit / next country | start song / reveal / show year / song result / next song |
+| `Enter` | enter the points (Enter → Team B → save) | – | – |
+| `R` / `F` | – | answer right / wrong | answer right / wrong (or only half right) |
+| `U` | – | – | unlock the 1-point stage |
+| `G` / `H` | – | – | year bonus Team A / Team B on/off |
+| `1` / `2` | – | manual buzz for Team A / B (if the hardware fails) | manual buzz for Team A / B |
+| `A` / `L` | – | keyboard buzzer Team A / B (changeable) | keyboard buzzer Team A / B (changeable) |
+| `Z` | undo | undo | undo |
 
 - `Space` always does what is shown under **"Next step"** at the top of the host. `Z` undoes the last action, as often as you like.
 - The legend in the host always shows the keys that currently apply. Everything also works by clicking.
@@ -156,6 +158,35 @@ Overview ──Space──▶ Intro (GAME 01, name, two rule lines)
 The country name and the full flag never reach the TV before the reveal. The host shows them all the time, plus all clues (the next one as a preview), the buzzer status and the game points.
 
 **Content check:** in the host's running order, **"Check content"** next to Countrivia shows all 20 countries below each other – color swatches, outline, flag, continent and hint. Use it before the evening. It is never shown on the TV.
+
+## Game 3: Jam Session
+
+**The website plays no music.** You play the songs from your phone (Spotify) over the Bluetooth speaker; the website has no audio files and no connection to the phone. You start a song on the phone and follow along on the laptop by key press.
+
+**Rules (at most 3 points per team and song):**
+- Title **and** artist right: **2 points**.
+- Only one of the two, or wrong: **0 points**, the team is **locked** for this song (no minus points).
+- 1-point stage (you unlock it): title **or** artist is enough: **1 point**.
+- Release year: **+1 bonus** for every team whose guess is at most 1 year off.
+
+**One song, step by step:**
+
+1. **Start the song on the phone**, then `Space`. Both buzzers open. The TV shows "Song 3 · Now playing" with an equalizer – nothing else: no cover, no title, no artist, no year. The score bottom right is hidden until the song result.
+2. **2-point stage:** a team buzzes, the TV shows it large. The team names title and artist.
+   - `R` right → 2 points, continue with step 5.
+   - `F` wrong or only half right → this team is locked for this song; the other team may now buzz for 2 points.
+3. **1-point stage:** after about 20 seconds without a hit, press `U`. Only teams that are not locked may buzz; title **or** artist is enough. `R` = 1 point, `F` = locked. There is no timer on the website – you decide when.
+4. **Nobody gets it:** when both teams are locked, `Space` reveals. To give up earlier: button **"Reveal without a hit"** (in the 1-point stage `Space` works too). In the 2-point stage `Space` does **not** reveal, so a song can't be given away by accident.
+5. **Reveal** (`Space`, always – also without a hit): cover large, title and artist. The year stays hidden.
+6. **Year guess:** both teams say a year at the same time – also a locked team, and also when nobody guessed the song.
+7. `Space`: the year appears large. Give the bonus with `G` (Team A) / `H` (Team B) or the buttons; pressing again takes it back.
+8. `Space`: the TV shows the song's points ("Team A +3 · Team B +1"), then the score bottom right comes back. `Space`: next song.
+
+**End:** the playlist has 15 songs, you decide how many are played. **"End game"** (with confirmation) ends the game at any time, after the last song `Space` does. Then the usual flow: game winner, standings, 3 global points – and then the **Half-Time Break** follows automatically.
+
+**Host:** cheat sheet with song number, title, artist, year and cover, the next song, the current step (Ready → 2-point stage → 1-point stage → Reveal → Year → Result), the buzzer status of both teams (open, answering, locked for this song), the points of this song, the game points and a list of all songs played so far. `Z` undoes every step (buzz, judgement, stage, bonus, song change).
+
+**Content check:** **"Check content"** next to Jam Session shows all 15 songs with cover, title, artist and year. Use it before the evening. It is never shown on the TV.
 
 ---
 
@@ -210,6 +241,21 @@ File: `formats\last-one-talking\content.json`. The order in the file is the orde
 - `introRules`: the two rule lines on the intro screen (every game has them in its content file).
 - Changes apply the next time the game starts (no restart needed).
 - JSON: texts in `"…"`, a comma between entries, none after the last one.
+
+### Songs (Jam Session)
+
+`formats/jam-session/content.json`, order = order of play:
+
+```json
+{ "title": "Redbone", "artist": "Childish Gambino", "year": 2016, "cover": "01-redbone.jpg" }
+```
+
+- `year` = first release year (whole number).
+- `cover` = file name in `formats/jam-session/covers/`.
+- **Change a song:** edit the entry. **Add a song:** add an entry and put its cover into `covers/`. **Remove a song:** delete the entry.
+- **Replace a cover:** put a square JPG (or PNG/WebP) into `formats/jam-session/covers/` with the same file name, then restart with `npm start` – the covers are built into the page at the start. The covers are 800×800; on a 4K TV they are scaled up slightly. For a fully sharp picture in 4K, use about 1400×1400.
+- A missing cover file doesn't block the game: the TV shows a test-card placeholder with the song number, the host a warning. An entry without title, artist or year is skipped (warning in the host).
+- Afterwards: "Check content" in the host.
 
 ### Countries (Countrivia)
 
@@ -367,6 +413,7 @@ export default {
   ],
   buzzer: true,                                    // optional: shows the keyboard buzzers in the legend
   scoreDelay(fv, prevFv) { return 0; },            // optional: hold back the score bug (ms)
+  hideScore(fv) { return false; },                 // optional: hide the score bug (e.g. during a song)
   mountScreen(root, ctx) { return { update(fv, view, { animate, entering, prev }) {}, destroy() {} }; },
   mountHost(root, { send, buzz, toast, formatId }) { return { update(fv, view) {}, command(name) {}, destroy() {} }; },
   mountCheck(root, data) { … },                    // optional: renders checkView() data
