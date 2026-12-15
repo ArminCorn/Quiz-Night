@@ -1,0 +1,18 @@
+{
+  "_note": "Rounds for Same Frequency, order = order of play. team: A or B. low = text for 1, high = text for 10 (the scale only shows its two ends). points per match: exact, offByOne, further. rows = input rows per round (teammates of the guesser, default 4). The players' secret numbers never go into the website.",
+  "introRules": ["Everyone draws a secret number from 1 to 10 and names something that fits it.", "The guesser matches names to numbers: exact +3, one off −1, further −2."],
+  "points": { "exact": 3, "offByOne": -1, "further": -2 },
+  "rows": 4,
+  "rounds": [
+    { "team": "A", "category": "Animals", "low": "Ugliest", "high": "Cutest" },
+    { "team": "B", "category": "First date spots", "low": "WTF", "high": "Ideal" },
+    { "team": "A", "category": "Fitness exercises", "low": "Horror", "high": "Fun" },
+    { "team": "B", "category": "Meals", "low": "Easy to prepare", "high": "Impossible" },
+    { "team": "A", "category": "Cities", "low": "Uninhabitable", "high": "Livable" },
+    { "team": "B", "category": "Superpowers", "low": "Completely useless", "high": "Overpowered" },
+    { "team": "A", "category": "Places to get engaged", "low": "No, thanks bro", "high": "Always & forever" },
+    { "team": "B", "category": "Things to say during sex", "low": "Instant mood killer", "high": "Instant turn-on" },
+    { "team": "A", "category": "Ways to die", "low": "Stupidest", "high": "Legendary" },
+    { "team": "B", "category": "Excuses for being late", "low": "Instantly fired", "high": "Everyone forgives you" }
+  ]
+}
