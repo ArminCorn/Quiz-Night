@@ -8,7 +8,7 @@ const ZOOM_IN_MS = 720;
 const ZOOM_OUT_MS = 420;
 const EASE = 'cubic-bezier(0.65, 0, 0.35, 1)'; // soft ease-in-out
 // Size of the picture area on the question screen (stage pixels, see format.css)
-const IMG_BOX = { w: 1560, h: 420 };
+const IMG_BOX = { w: 1560, h: 470 };
 const MAX_UPSCALE = 2; // small pictures are enlarged at most 2× (no visible mush)
 
 // Landmarks pictures: built into the page when it starts (npm start), served locally.
@@ -271,7 +271,7 @@ function mountScreen(root) {
       pMain.replaceChildren(
         h('div', { class: 'bm-q-image' }, h('div', { class: 'bm-q-imgbox' }, pictureEl('bm-q-img', fv.image, 'Image missing', IMG_BOX)), q),
       );
-      const fit = () => fitText(q, { max: 56, min: 32, maxHeight: 130, step: 2 });
+      const fit = () => fitText(q, { max: 52, min: 30, maxHeight: 64, step: 2 });
       requestAnimationFrame(fit);
       document.fonts?.ready.then(fit);
     } else {
@@ -310,7 +310,9 @@ function mountScreen(root) {
         setText(pCat, cur.category);
         setText(pValue, String(cur.value));
         const answering = fv.step === 'steal' || fv.step === 'stealAnswer' ? other(fv.turn) : fv.turn;
-        setText(pTeam, fv.step === 'reveal' ? '' : fv.step === 'steal' ? '' : `${view.teams[answering]}${fv.step === 'stealAnswer' ? ' steals' : cur.type === 'drawing' ? ' draws' : ' answers'}`);
+        // (the drawing screen names the team itself; in the steal phase the hint below does)
+        const showTeam = fv.step === 'question' ? cur.type !== 'drawing' : fv.step === 'stealAnswer';
+        setText(pTeam, showTeam ? `${view.teams[answering]}${fv.step === 'stealAnswer' ? ' steals' : ' answers'}` : '');
         pTeam.hidden = !pTeam.textContent;
         setText(pSteal, `Steal chance · ${view.teams[other(fv.turn)]} – buzz now`);
         pSteal.hidden = fv.step !== 'steal';
