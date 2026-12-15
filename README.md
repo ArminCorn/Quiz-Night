@@ -86,7 +86,7 @@ The picture is 16:9 and scales cleanly from 1920×1080 to 3840×2160 (Windows sc
 | 5 | Same Frequency | 5 |
 | 6 | Survey Says | 6 |
 
-Same Frequency and Survey Says are **not built yet**: they appear in the chapter bar and are marked "not built yet" in the host; they cannot be started.
+Survey Says is **not built yet**: it appears in the chapter bar and are marked "not built yet" in the host; it cannot be started.
 
 **Flow of every game:**
 
@@ -115,19 +115,21 @@ Overview ──Space──▶ Intro (GAME 01, name, two rule lines)
 
 ### Keyboard shortcuts (host window)
 
-| Key | Last One Talking | Countrivia | Jam Session | Board Meeting |
-|---|---|---|---|---|
-| `Space` | next step | next clue / reveal without a hit / next country | start song / reveal / show year / song result / next song | from the reveal back to the board |
-| `Enter` | enter the points (Enter → Team B → save) | – | – | – |
-| `R` / `F` | – | answer right / wrong | answer right / wrong (or only half right) | answer right / wrong or "don't know" |
-| `U` | – | – | unlock the 1-point stage | – |
-| `G` / `H` | – | – | year bonus Team A / Team B on/off | – |
-| `N` | – | – | – | no steal |
-| `1` / `2` | – | manual buzz for Team A / B (if the hardware fails) | manual buzz for Team A / B | manual buzz for Team A / B |
-| `A` / `L` | – | keyboard buzzer Team A / B (changeable) | keyboard buzzer Team A / B (changeable) | keyboard buzzer Team A / B (changeable) |
-| `Z` | undo | undo | undo | undo |
+| Key | Last One Talking | Countrivia | Jam Session | Board Meeting | Same Frequency |
+|---|---|---|---|---|---|
+| `Space` | next step | next clue / reveal without a hit / next country | start song / reveal / show year / song result / next song | from the reveal back to the board | start round / close round / next round |
+| `Enter` | enter the points (Enter → Team B → save) | – | – | – | – |
+| `R` / `F` | – | answer right / wrong | answer right / wrong (or only half right) | answer right / wrong or "don't know" | – |
+| `U` | – | – | unlock the 1-point stage | – | – |
+| `G` / `H` | – | – | year bonus Team A / Team B on/off | – | – |
+| `N` | – | – | – | no steal | – |
+| `1` / `2` | – | manual buzz for Team A / B (if the hardware fails) | manual buzz for Team A / B | manual buzz for Team A / B | – |
+| `E` / `O` / `W` | – | – | – | – | Exact / Off by one / Further for the highlighted row |
+| `↑` / `↓` | – | – | – | – | highlight the row above / below |
+| `A` / `L` | – | keyboard buzzer Team A / B (changeable) | keyboard buzzer Team A / B (changeable) | keyboard buzzer Team A / B (changeable) | – (no buzzers) |
+| `Z` | undo | undo | undo | undo | undo |
 
-In Board Meeting the field is picked **by click** in the host board.
+In Board Meeting the field is picked **by click** in the host board. In Same Frequency every row also has three buttons.
 
 - `Space` always does what is shown under **"Next step"** at the top of the host. `Z` undoes the last action, as often as you like.
 - The legend in the host always shows the keys that currently apply. Everything also works by clicking.
@@ -227,6 +229,35 @@ Amounts are always whole numbers (1000 → 500 and 250). Game points can go nega
 
 ---
 
+## Game 5: Same Frequency
+
+**Rules:** 10 rounds, the teams take turns (A, B, A, …). Each round has a category and a scale from 1 to 10 (e.g. Animals: 1 = Ugliest, 10 = Cutest). Every player of the team whose round it is draws a secret number card from 1 to 10 – except the guesser – and names something from the category that fits their number. The guesser then matches the things to numbers.
+
+| Per match | Points |
+|---|---|
+| Exact | +3 |
+| Off by one | −1 |
+| Further off | −2 |
+
+Points are always for the team of the round. Game points can go negative. No timer, no buzzers.
+
+**The website never knows the numbers or any names.** The cards stay on the table; you only record per teammate whether the guesser was exact, one off or further off. Nothing else is shown, stored or asked for.
+
+**One round, step by step:**
+
+1. `Space` starts the round. The TV shows the team, the category and a horizontal scale with **only its two ends** ("1 · Ugliest" and "10 · Cutest") – no ticks, no other numbers. Lower third: "Round 3 · Team A".
+2. The team plays it out at the table. In the host, one row per teammate of the guesser (default 4). For each row press `E` (Exact), `O` (Off by one) or `W` (Further) – or click the button. The highlighted row fills in and the highlight jumps to the next empty row. `↑` / `↓` choose a row; pressing another button changes a row. The host shows the running sum.
+3. Once **every row is filled**, `Space` (or "Close round") closes the round. With an empty row it does nothing. The TV turns over the tiles one by one – Exact (green), Close (yellow), Far (red) – then the round total ("Team A +5"). The score bottom right updates after that. The points are booked here.
+4. `Space`: next round (the other team).
+
+`Z` undoes every step (start, each row, closing, next round) – including the team and the points. A reload or restart in the middle of a round keeps all rows.
+
+**End:** after round 10 `Space` leads to the game winner (more game points wins, tie = both), the standings and 5 global points. "End game" (with confirmation) ends earlier at any time; an open round is then not counted.
+
+**Content check:** **"Check content"** next to Same Frequency shows all 10 rounds with team, category and both ends of the scale.
+
+---
+
 ## Buzzers: set up and test
 
 The buzzers (arcade buttons on a USB encoder) appear in the browser as **one gamepad with several buttons**.
@@ -309,6 +340,21 @@ File: `formats\last-one-talking\content.json`. The order in the file is the orde
 - **Change a question:** edit the entry. **Replace a picture:** put a JPG/PNG/WebP into `formats/board-meeting/images/` (same file name, or change `image`), then restart with `npm start` – pictures are built into the page at the start. Any format and size; larger pictures look better on the TV.
 - A missing picture doesn't block the game: the TV shows a test-card placeholder, the host a warning. An incomplete question is shown as used and can't be picked (warning in the host).
 - `factors`: the point rules (right ×1, wrong −×0.5, steal right ×0.5, steal wrong −×0.25).
+- Afterwards: "Check content" in the host.
+
+### Rounds (Same Frequency)
+
+`formats/same-frequency/content.json`: the rounds in order of play.
+
+```json
+{ "team": "A", "category": "Animals", "low": "Ugliest", "high": "Cutest" }
+```
+
+- `team`: `A` or `B` (whose round it is). `low` = text for 1, `high` = text for 10.
+- **Change a category:** edit the entry. Changes apply the next time the game starts (no restart needed).
+- `rows`: input rows per round = teammates of the guesser (default 4, e.g. `3` for smaller teams).
+- `points`: `exact`, `offByOne`, `further` (default 3, −1, −2).
+- An incomplete round is skipped (warning in the host).
 - Afterwards: "Check content" in the host.
 
 ### Countries (Countrivia)

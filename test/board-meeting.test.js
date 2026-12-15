@@ -54,7 +54,7 @@ test('Registry: Board Meeting is playable as game 4 in magenta, content complete
   assert.equal(entry.playable, true);
   assert.equal(entry.color, '#B0479B');
   assert.equal(registry.order.findIndex((f) => f.id === 'board-meeting'), 3);
-  assert.equal(registry.get('same-frequency').playable, false);
+  assert.equal(registry.get('same-frequency').playable, true);
   assert.equal(registry.get('survey-says').playable, false);
   const { host } = start();
   const f = host().format;

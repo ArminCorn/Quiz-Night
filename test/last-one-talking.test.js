@@ -30,7 +30,8 @@ test('Registry order and colors of the six games', () => {
   assert.equal(registry.get('last-one-talking').playable, true);
   assert.equal(registry.get('jam-session').playable, true);
   assert.equal(registry.get('board-meeting').playable, true);
-  assert.equal(registry.get('same-frequency').playable, false);
+  assert.equal(registry.get('same-frequency').playable, true);
+  assert.equal(registry.get('survey-says').playable, false);
 });
 
 test('Content: the 10 real categories in order, host note, intro rules', () => {
