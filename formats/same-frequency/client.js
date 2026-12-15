@@ -377,7 +377,7 @@ function mountHost(root, { send }) {
 
 function mountCheck(root, data) {
   const p = data.points;
-  root.append(
+  const parts = [
     h(
       'p',
       { class: 'hint sf-c-summary' },
@@ -397,5 +397,6 @@ function mountCheck(root, data) {
         ),
       ),
     ),
-  );
+  ];
+  root.append(...parts.filter(Boolean));
 }

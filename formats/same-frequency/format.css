@@ -25,10 +25,10 @@
 .sf-track {
   flex: 1;
   margin: 0 10px;
-  background: linear-gradient(90deg, var(--tb-blue), var(--tb-cyan) 30%, var(--tb-yellow) 62%, var(--fc));
-  /* LED segments */
-  -webkit-mask: repeating-linear-gradient(90deg, #000 0 22px, transparent 22px 30px);
-  mask: repeating-linear-gradient(90deg, #000 0 22px, transparent 22px 30px);
+  background: linear-gradient(90deg, var(--tb-blue), var(--tb-cyan) 30%, var(--tb-yellow) 62%, var(--fc, #c9362e));
+  /* Retro scanlines – horizontal only, so nothing looks like a tick mark */
+  -webkit-mask: repeating-linear-gradient(180deg, #000 0 8px, transparent 8px 12px);
+  mask: repeating-linear-gradient(180deg, #000 0 8px, transparent 8px 12px);
 }
 .sf-ends {
   display: flex;
@@ -55,8 +55,8 @@
 }
 .sf-scale-small .sf-track {
   margin: 0 4px;
-  -webkit-mask: repeating-linear-gradient(90deg, #000 0 8px, transparent 8px 11px);
-  mask: repeating-linear-gradient(90deg, #000 0 8px, transparent 8px 11px);
+  -webkit-mask: none;
+  mask: none;
 }
 
 /* ------------------------------------------------ Screen */
@@ -86,7 +86,7 @@
 .sf-kicker {
   font-size: 30px;
   letter-spacing: 0.3em;
-  color: var(--fc);
+  color: var(--fc, #c9362e);
 }
 .sf-ready-title {
   margin-top: 18px;
@@ -99,7 +99,7 @@
 /* Round: team, category, scale */
 .sf-team {
   padding: 10px 26px;
-  background: var(--fc);
+  background: var(--fc, #c9362e);
   color: var(--paper);
   font-size: 34px;
   letter-spacing: 0.2em;
@@ -178,7 +178,7 @@
   border-color: var(--tb-red);
 }
 .sf-tile-name {
-  font-size: 72px;
+  font-size: 58px;
   line-height: 1;
   text-transform: uppercase;
 }
@@ -196,7 +196,7 @@
   visibility: hidden;
 }
 .sf-total.is-negative {
-  background: var(--fc);
+  background: var(--fc, #c9362e);
   color: var(--paper);
 }
 .sf-total.is-shown {
@@ -288,7 +288,7 @@
 .sf-h-team {
   font-weight: 700;
   font-size: 15px;
-  color: var(--fc);
+  color: var(--fc, #c9362e);
 }
 .sf-h-category {
   margin-top: 2px;
@@ -330,18 +330,21 @@
   font-size: 13px;
 }
 .sf-h-mark.is-exact.is-on {
+  color: var(--paper);
   border-color: var(--tb-green);
-  background: rgba(68, 163, 90, 0.55);
+  background: var(--tb-green);
   font-weight: 700;
 }
 .sf-h-mark.is-close.is-on {
+  color: var(--night);
   border-color: var(--tb-yellow);
-  background: rgba(216, 193, 47, 0.45);
+  background: var(--tb-yellow);
   font-weight: 700;
 }
 .sf-h-mark.is-far.is-on {
+  color: var(--paper);
   border-color: var(--tb-red);
-  background: rgba(201, 54, 46, 0.55);
+  background: var(--tb-red);
   font-weight: 700;
 }
 .sf-h-hint {
@@ -359,7 +362,7 @@
   justify-content: space-between;
 }
 .sf-h-close:not(:disabled) {
-  border-color: var(--fc);
+  border-color: var(--fc, #c9362e);
   background: rgba(201, 54, 46, 0.3);
 }
 .sf-h-score,
@@ -414,7 +417,7 @@
 }
 .sf-c-team {
   font-size: 12px;
-  color: var(--fc);
+  color: var(--fc, #c9362e);
 }
 .sf-c-cat {
   font-family: var(--font-display);
