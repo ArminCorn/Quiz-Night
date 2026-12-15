@@ -273,6 +273,7 @@ body.hide-cursor * {
   font-size: 42px;
   line-height: 1.2;
   text-align: center;
+  text-wrap: balance; /* no single word alone on the second line */
   color: var(--paper);
 }
 .intro-rule + .intro-rule {
