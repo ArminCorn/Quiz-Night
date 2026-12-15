@@ -56,7 +56,7 @@ test('Registry: Jam Session is playable as game 3, green, with the 15 songs in o
   assert.equal(entry.playable, true);
   assert.equal(entry.color, '#44A35A');
   assert.equal(registry.order.findIndex((f) => f.id === 'jam-session'), 2);
-  assert.equal(registry.get('board-meeting').playable, false);
+  assert.equal(registry.get('board-meeting').playable, true);
   const { fs, host } = start();
   assert.equal(fs().songs.length, 15);
   assert.deepEqual(host().format.warnings, []);
