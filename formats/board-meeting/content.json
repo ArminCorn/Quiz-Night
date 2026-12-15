@@ -1,0 +1,57 @@
+{
+  "_note": "Questions for Board Meeting. Columns in this order. type: text | image | drawing. Per question: value, question, answer, optional alternatives (shown in the host only), optional hostNote (host only); image: file in formats/board-meeting/images/; drawing: animal (never shown on the TV before the reveal). factors: right = value × correct, wrong = − value × wrong, steal right = + value × stealCorrect, steal wrong = − value × stealWrong (rounded to whole numbers).",
+  "introRules": ["Pick a category and a value – the higher, the harder.", "Wrong answer costs half the value – the other team can steal."],
+  "factors": { "correct": 1, "wrong": 0.5, "stealCorrect": 0.5, "stealWrong": 0.25 },
+  "categories": [
+    {
+      "name": "History",
+      "type": "text",
+      "questions": [
+        { "value": 200, "question": "Which good gave the trade route from China to Europe its name?", "answer": "Silk" },
+        { "value": 400, "question": "In which modern country lies the ancient city of Carthage?", "answer": "Tunisia" },
+        { "value": 600, "question": "Which ancient civilization mastered the cultivation of potatoes?", "answer": "The Inca", "alternatives": ["Andean", "Moche", "Tiwanaku"] },
+        { "value": 1000, "question": "What describes iconoclasm?", "answer": "Destroying religious icons and other symbols or monuments, usually for religious or political motives" }
+      ]
+    },
+    {
+      "name": "Economics",
+      "type": "text",
+      "questions": [
+        { "value": 200, "question": "Which economist proposed the idea of the invisible hand?", "answer": "Adam Smith" },
+        { "value": 400, "question": "Which word describes a market with a small group of suppliers?", "answer": "Oligopoly" },
+        { "value": 600, "question": "Which company has the most employees worldwide?", "answer": "Walmart" },
+        { "value": 1000, "question": "What is the address of the New York Stock Exchange (NYSE)?", "answer": "11 Wall Street", "alternatives": ["10005 New York, NY, USA"] }
+      ]
+    },
+    {
+      "name": "Pop Culture",
+      "type": "text",
+      "questions": [
+        { "value": 200, "question": "What is the name of Simba's father in \"The Lion King\"?", "answer": "Mufasa" },
+        { "value": 400, "question": "In \"The Legend of Zelda\", what is the name of the fictional kingdom where most games take place?", "answer": "Hyrule" },
+        { "value": 600, "question": "Which non-English film made history in 2020 by becoming the first foreign-language movie to win the Oscar for Best Picture?", "answer": "Parasite (South Korea)" },
+        { "value": 1000, "question": "Name all five original members of One Direction (full names).", "answer": "Harry Styles, Liam Payne, Louis Tomlinson, Niall Horan, Zayn Malik", "hostNote": "Only right if all five are correct – no partial points. You decide." }
+      ]
+    },
+    {
+      "name": "Landmarks",
+      "type": "image",
+      "questions": [
+        { "value": 200, "question": "In which city is this?", "answer": "Athens, Greece (Acropolis)", "image": "200-athens.jpg" },
+        { "value": 400, "question": "In which city is this?", "answer": "Las Vegas, USA (Eiffel Tower replica)", "image": "400-las-vegas.jpg" },
+        { "value": 600, "question": "In which country is this?", "answer": "Jordan (Petra)", "image": "600-petra.jpg" },
+        { "value": 1000, "question": "In which country is this?", "answer": "Uzbekistan (Registan Square, Samarkand)", "image": "1000-registan.jpg" }
+      ]
+    },
+    {
+      "name": "Animals",
+      "type": "drawing",
+      "questions": [
+        { "value": 200, "animal": "Cow" },
+        { "value": 400, "animal": "Peacock" },
+        { "value": 600, "animal": "Narwhal" },
+        { "value": 1000, "animal": "Guinea pig" }
+      ]
+    }
+  ]
+}
