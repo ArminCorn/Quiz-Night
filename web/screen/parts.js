@@ -76,7 +76,10 @@ export function createScorebug() {
   return {
     el,
     // delay: a game may hold the new points back briefly (e.g. until its banner is gone)
-    update(view, { animate = false, delay = 0 } = {}) {
+    // hidden: a game may hide the score bug for a while (e.g. Jam Session during a song).
+    //   While hidden the numbers stay as they were; when it comes back, the new
+    //   numbers follow shortly after.
+    update(view, { animate = false, delay = 0, hidden = false } = {}) {
       setText(nameA, view.teams.A);
       setText(nameB, view.teams.B);
       clearTimeout(timer);
@@ -90,6 +93,20 @@ export function createScorebug() {
           }
         }
       };
+      if (hidden) {
+        el.classList.add('is-hidden');
+        return;
+      }
+      if (el.classList.contains('is-hidden')) {
+        const show = () => {
+          el.classList.remove('is-hidden');
+          if (!animate || numA.textContent === '') return apply();
+          timer = setTimeout(apply, 500);
+        };
+        if (animate && delay > 0) timer = setTimeout(show, delay);
+        else show();
+        return;
+      }
       if (animate && delay > 0) timer = setTimeout(apply, delay);
       else apply();
     },

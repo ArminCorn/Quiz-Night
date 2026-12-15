@@ -28,7 +28,8 @@ test('Registry order and colors of the six games', () => {
     ['last-one-talking #D8C12F', 'countrivia #3DB2BE', 'jam-session #44A35A', 'board-meeting #B0479B', 'same-frequency #C9362E', 'survey-says #2C4BA8'],
   );
   assert.equal(registry.get('last-one-talking').playable, true);
-  assert.equal(registry.get('jam-session').playable, false);
+  assert.equal(registry.get('jam-session').playable, true);
+  assert.equal(registry.get('board-meeting').playable, false);
 });
 
 test('Content: the 10 real categories in order, host note, intro rules', () => {
