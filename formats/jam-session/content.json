@@ -1,0 +1,21 @@
+{
+  "_note": "Songs for Jam Session. Order here = order of play. year = first release year. cover = file name in formats/jam-session/covers/ (square JPG/PNG/WebP, at least 800×800). A missing cover file does not block the game: the TV shows a placeholder, the host a warning. After changing a cover: restart with npm start.",
+  "introRules": ["Name title and artist from the first seconds of each song.", "Buzz in, then guess the release year for a bonus point."],
+  "songs": [
+    { "title": "Redbone", "artist": "Childish Gambino", "year": 2016, "cover": "01-redbone.jpg" },
+    { "title": "Vienna", "artist": "Billy Joel", "year": 1977, "cover": "02-vienna.jpg" },
+    { "title": "Under the Bridge", "artist": "Red Hot Chili Peppers", "year": 1991, "cover": "03-under-the-bridge.jpg" },
+    { "title": "Roses", "artist": "OutKast", "year": 2003, "cover": "04-roses.jpg" },
+    { "title": "Pink + White", "artist": "Frank Ocean", "year": 2016, "cover": "05-pink-white.jpg" },
+    { "title": "Bring Me to Life", "artist": "Evanescence", "year": 2003, "cover": "06-bring-me-to-life.jpg" },
+    { "title": "Escapism", "artist": "RAYE feat. 070 Shake", "year": 2022, "cover": "07-escapism.jpg" },
+    { "title": "Purple Haze", "artist": "Jimi Hendrix", "year": 1967, "cover": "08-purple-haze.jpg" },
+    { "title": "With or Without You", "artist": "U2", "year": 1987, "cover": "09-with-or-without-you.jpg" },
+    { "title": "Pompeii", "artist": "Bastille", "year": 2013, "cover": "10-pompeii.jpg" },
+    { "title": "Jailhouse Rock", "artist": "Elvis Presley", "year": 1957, "cover": "11-jailhouse-rock.jpg" },
+    { "title": "Gangsta's Paradise", "artist": "Coolio feat. L.V.", "year": 1995, "cover": "12-gangstas-paradise.jpg" },
+    { "title": "I'm Good (Blue)", "artist": "David Guetta & Bebe Rexha", "year": 2022, "cover": "13-im-good-blue.jpg" },
+    { "title": "Lay All Your Love On Me", "artist": "ABBA", "year": 1980, "cover": "14-lay-all-your-love-on-me.jpg" },
+    { "title": "Dream On", "artist": "Aerosmith", "year": 1973, "cover": "15-dream-on.jpg" }
+  ]
+}
