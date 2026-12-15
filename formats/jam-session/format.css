@@ -1,0 +1,580 @@
+/* Jam Session – all classes use the prefix jam- */
+
+/* ------------------------------------------------ Screen */
+
+.jam-screen {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+/* Now playing: "Song 3 · Now playing" + equalizer – nothing about the song */
+.jam-np {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+}
+.jam-np-kicker {
+  font-size: 30px;
+  letter-spacing: 0.3em;
+  color: var(--fc);
+}
+.jam-np-state {
+  font-size: 150px;
+  line-height: 1;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.jam-np-state.is-revealing {
+  animation: jam-wipe 0.8s var(--ease-out) both;
+}
+.jam-np.is-ready .jam-np-state {
+  color: var(--paper-dim);
+}
+
+/* Retro equalizer: LED segments, stepped movement */
+.jam-eq {
+  margin-top: 40px;
+  height: 230px;
+  display: flex;
+  align-items: flex-end;
+  gap: 12px;
+}
+.jam-eq-bar {
+  width: 28px;
+  height: 100%;
+  background: var(--fc);
+  transform-origin: 50% 100%;
+  transform: scaleY(0.12);
+  -webkit-mask: repeating-linear-gradient(to top, #000 0 15px, transparent 15px 23px);
+  mask: repeating-linear-gradient(to top, #000 0 15px, transparent 15px 23px);
+  animation: jam-eq var(--d, 0.8s) steps(4, jump-none) var(--o, 0s) infinite alternate;
+}
+.jam-eq-bar:nth-child(7n + 3),
+.jam-eq-bar:nth-child(11n + 5) {
+  background: var(--paper);
+}
+.jam-np.is-paused .jam-eq-bar {
+  animation-play-state: paused;
+  opacity: 0.4;
+}
+.jam-np.is-ready .jam-eq-bar {
+  animation: none;
+  opacity: 0.25;
+}
+
+/* Who is answering / who got it – like Countrivia */
+.jam-answer {
+  position: absolute;
+  z-index: 5;
+  left: -120px;
+  right: -120px;
+  top: 50%;
+  height: 220px;
+  margin-top: -40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 36px;
+  background: var(--red);
+}
+.jam-answer.is-solved {
+  background: var(--tb-green);
+}
+.jam-answer-name {
+  max-width: 1300px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 120px;
+  text-transform: uppercase;
+}
+.jam-answer-label {
+  font-size: 30px;
+  letter-spacing: 0.3em;
+}
+.jam-answer.is-entering {
+  animation: jam-banner-in 0.45s var(--ease-out) both;
+}
+
+/* "Wrong" – briefly */
+.jam-flash {
+  position: absolute;
+  z-index: 6;
+  left: 50%;
+  top: 50%;
+  padding: 14px 48px;
+  background: var(--paper);
+  color: var(--night);
+  font-size: 96px;
+  text-transform: uppercase;
+  transform: translate(-50%, -20%);
+  visibility: hidden;
+}
+.jam-flash.is-playing {
+  visibility: visible;
+  animation: jam-flash 1.3s both;
+}
+
+/* ------------------------------------------------ Reveal: cover large, title, artist, year */
+
+.jam-reveal {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  gap: 70px;
+}
+.jam-rv-cover {
+  flex: none;
+  width: 720px;
+  height: 720px;
+}
+.jam-rv-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+img.jam-rv-img {
+  object-fit: cover;
+  box-shadow: 0 0 0 2px rgba(244, 241, 234, 0.35), 0 30px 80px rgba(0, 0, 0, 0.45);
+}
+.jam-rv-cover.is-rising {
+  animation: jam-rise 0.7s var(--ease-out) both;
+}
+.jam-rv-text {
+  min-width: 0;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+.jam-rv-kicker {
+  font-size: 24px;
+  letter-spacing: 0.3em;
+  color: var(--fc);
+}
+.jam-rv-title {
+  width: 890px;
+  font-size: 120px;
+  line-height: 1.02;
+  text-transform: uppercase;
+  overflow-wrap: break-word;
+}
+.jam-rv-title.is-revealing {
+  animation: jam-wipe 0.9s 0.2s var(--ease-out) both;
+}
+.jam-rv-artist {
+  width: 890px;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-stretch: 110%;
+  font-size: 60px;
+  line-height: 1.1;
+  color: var(--paper-dim);
+}
+.jam-rv-artist.is-appearing {
+  animation: jam-rise 0.6s 0.55s var(--ease-out) both;
+}
+.jam-rv-yearbox {
+  margin-top: 18px;
+  height: 190px;
+}
+.jam-rv-yearbox.is-hidden {
+  visibility: hidden;
+}
+.jam-rv-yearlabel {
+  font-size: 20px;
+  letter-spacing: 0.3em;
+  color: var(--paper-dim);
+}
+.jam-rv-year {
+  font-family: var(--font-mono);
+  font-weight: 700;
+  font-size: 150px;
+  line-height: 1.05;
+  color: var(--fc);
+}
+.jam-rv-yearbox.is-revealing {
+  animation: jam-rise 0.55s var(--ease-out) both;
+}
+
+/* "Team A +3 · Team B +1" – across the full width, text inside the safe area */
+.jam-banner {
+  position: absolute;
+  z-index: 5;
+  left: -120px;
+  right: -120px;
+  top: 50%;
+  height: 210px;
+  margin-top: -105px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--red);
+  visibility: hidden;
+}
+.jam-banner-text {
+  display: block;
+  width: 1680px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-align: center;
+  text-transform: uppercase;
+  font-size: 96px;
+  color: var(--paper);
+}
+.jam-banner.is-playing {
+  visibility: visible;
+  animation: jam-banner 3.1s both;
+}
+
+/* Placeholder cover: test card with the song number */
+.jam-cover-ph {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  background: var(--night-2);
+  box-shadow: 0 0 0 2px rgba(244, 241, 234, 0.25);
+  overflow: hidden;
+}
+.jam-ph-bars {
+  flex: 0 0 62%;
+  display: flex;
+}
+.jam-ph-bars span {
+  flex: 1;
+}
+.jam-ph-nr {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 2em;
+  color: var(--paper);
+}
+.jam-rv-img.jam-cover-ph {
+  font-size: 110px;
+}
+
+@keyframes jam-eq {
+  0% {
+    transform: scaleY(0.12);
+  }
+  100% {
+    transform: scaleY(1);
+  }
+}
+@keyframes jam-wipe {
+  from {
+    clip-path: inset(-20% 100% -20% -20%);
+    transform: translateX(-40px);
+  }
+  to {
+    clip-path: inset(-20% -20% -20% -20%);
+    transform: none;
+  }
+}
+@keyframes jam-rise {
+  from {
+    opacity: 0;
+    transform: translateY(28px);
+  }
+}
+@keyframes jam-banner-in {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+@keyframes jam-flash {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -20%) scale(0.9);
+  }
+  12%,
+  80% {
+    opacity: 1;
+    transform: translate(-50%, -20%);
+  }
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes jam-banner {
+  0% {
+    clip-path: inset(0 100% 0 0);
+    animation-timing-function: var(--ease-out);
+  }
+  14% {
+    clip-path: inset(0 0 0 0);
+  }
+  84% {
+    clip-path: inset(0 0 0 0);
+    animation-timing-function: var(--ease-in-out);
+  }
+  100% {
+    clip-path: inset(0 0 0 100%);
+  }
+}
+
+/* ------------------------------------------------ Host */
+
+.jam-h-warn {
+  margin-bottom: 14px;
+  padding: 10px 14px;
+  border: 1px solid rgba(216, 193, 47, 0.6);
+  background: rgba(216, 193, 47, 0.1);
+  font-size: 14px;
+}
+.jam-h-warn summary {
+  cursor: pointer;
+  font-weight: 700;
+}
+.jam-h-warn ul {
+  margin: 8px 0 0;
+  padding-left: 18px;
+  color: var(--paper-dim);
+}
+.jam-h-block {
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line);
+}
+.jam-h-label {
+  margin-bottom: 6px;
+  font-size: 11px;
+  color: var(--paper-dim);
+}
+.jam-h-now {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding-top: 0;
+}
+.jam-h-cover {
+  flex: none;
+  width: 110px;
+  height: 110px;
+}
+.jam-h-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.jam-h-img.jam-cover-ph {
+  font-size: 22px;
+}
+.jam-h-nowtext {
+  min-width: 0;
+  flex: 1;
+}
+.jam-h-title {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-weight: 900;
+  font-stretch: 112%;
+  font-size: 30px;
+  line-height: 1.1;
+}
+.jam-h-artist {
+  margin-top: 2px;
+  font-weight: 700;
+  font-size: 17px;
+}
+.jam-h-year {
+  margin-top: 2px;
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--tb-green);
+}
+.jam-h-coverwarn {
+  margin-top: 6px;
+  color: #f0a29c;
+  font-size: 13px;
+}
+.jam-h-steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.jam-h-step {
+  padding: 5px 10px;
+  border: 1px solid var(--line);
+  font-size: 13px;
+  color: var(--paper-dim);
+}
+.jam-h-step.is-done {
+  color: var(--paper);
+}
+.jam-h-step.is-skipped {
+  color: var(--paper-faint);
+  text-decoration: line-through;
+}
+.jam-h-step.is-current {
+  border-color: var(--tb-green);
+  background: rgba(68, 163, 90, 0.25);
+  color: var(--paper);
+  font-weight: 700;
+}
+.jam-h-stephint {
+  margin-top: 8px;
+  font-size: 14px;
+}
+.jam-h-buzzrow {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px 16px;
+}
+.jam-h-buzzrow .jam-h-label {
+  margin: 0;
+}
+.jam-h-buzz {
+  padding: 5px 10px;
+  border: 1px solid var(--line);
+  font-size: 13px;
+  color: var(--paper-dim);
+}
+.jam-h-buzz.is-open {
+  border-color: var(--tb-green);
+  color: var(--paper);
+}
+.jam-h-buzz.is-answering {
+  background: var(--red);
+  border-color: var(--red);
+  color: var(--paper);
+}
+.jam-h-buzz.is-locked {
+  border-style: dashed;
+}
+.jam-h-buttons {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--line);
+}
+.jam-h-buttons .btn,
+.jam-h-bonusrow .btn {
+  justify-content: space-between;
+}
+.jam-h-right:not(:disabled) {
+  border-color: var(--tb-green);
+  background: rgba(68, 163, 90, 0.25);
+}
+.jam-h-wrong:not(:disabled) {
+  border-color: var(--red);
+  background: rgba(201, 54, 46, 0.25);
+}
+.jam-h-bonusrow {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.jam-h-bonus.is-on {
+  border-color: var(--tb-green);
+  background: rgba(68, 163, 90, 0.35);
+  font-weight: 700;
+}
+.jam-h-hint {
+  margin-top: 6px;
+  font-size: 13px;
+  color: var(--paper-dim);
+}
+.jam-h-score {
+  white-space: pre-wrap;
+  font-size: 15px;
+}
+.jam-h-next {
+  font-size: 15px;
+}
+.jam-h-results {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+.jam-h-results th {
+  text-align: left;
+  font-weight: 400;
+  color: var(--paper-dim);
+}
+.jam-h-results th,
+.jam-h-results td {
+  padding: 3px 6px 3px 0;
+  border-bottom: 1px solid var(--line);
+}
+.jam-h-results .num {
+  text-align: right;
+}
+
+/* ------------------------------------------------ Content check (host only) */
+
+.jam-c-summary {
+  margin: 0 0 12px;
+}
+.jam-c-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.jam-c-row {
+  display: grid;
+  grid-template-columns: 34px 120px minmax(0, 1fr) 80px;
+  gap: 18px;
+  align-items: center;
+  padding: 12px 0;
+  border-top: 1px solid var(--line);
+}
+.jam-c-row.is-problem {
+  background: rgba(201, 54, 46, 0.12);
+}
+.jam-c-nr {
+  font-weight: 700;
+  font-size: 18px;
+  color: var(--paper-dim);
+}
+.jam-c-cover {
+  display: block;
+  width: 120px;
+  height: 120px;
+  object-fit: cover;
+}
+.jam-c-cover.jam-cover-ph {
+  font-size: 22px;
+}
+.jam-c-title {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-weight: 900;
+  font-stretch: 110%;
+  font-size: 24px;
+}
+.jam-c-artist {
+  margin-top: 2px;
+  font-weight: 700;
+}
+.jam-c-file {
+  margin-top: 4px;
+  font-size: 11px;
+  color: var(--paper-dim);
+}
+.jam-c-problems {
+  margin-top: 4px;
+  color: #f0a29c;
+}
+.jam-c-year {
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--tb-green);
+  text-align: right;
+}
