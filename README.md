@@ -86,7 +86,7 @@ The picture is 16:9 and scales cleanly from 1920×1080 to 3840×2160 (Windows sc
 | 5 | Same Frequency | 5 |
 | 6 | Survey Says | 6 |
 
-Board Meeting, Same Frequency and Survey Says are **not built yet**: they appear in the chapter bar and are marked "not built yet" in the host; they cannot be started.
+Same Frequency and Survey Says are **not built yet**: they appear in the chapter bar and are marked "not built yet" in the host; they cannot be started.
 
 **Flow of every game:**
 
@@ -115,16 +115,19 @@ Overview ──Space──▶ Intro (GAME 01, name, two rule lines)
 
 ### Keyboard shortcuts (host window)
 
-| Key | Last One Talking | Countrivia | Jam Session |
-|---|---|---|---|
-| `Space` | next step | next clue / reveal without a hit / next country | start song / reveal / show year / song result / next song |
-| `Enter` | enter the points (Enter → Team B → save) | – | – |
-| `R` / `F` | – | answer right / wrong | answer right / wrong (or only half right) |
-| `U` | – | – | unlock the 1-point stage |
-| `G` / `H` | – | – | year bonus Team A / Team B on/off |
-| `1` / `2` | – | manual buzz for Team A / B (if the hardware fails) | manual buzz for Team A / B |
-| `A` / `L` | – | keyboard buzzer Team A / B (changeable) | keyboard buzzer Team A / B (changeable) |
-| `Z` | undo | undo | undo |
+| Key | Last One Talking | Countrivia | Jam Session | Board Meeting |
+|---|---|---|---|---|
+| `Space` | next step | next clue / reveal without a hit / next country | start song / reveal / show year / song result / next song | from the reveal back to the board |
+| `Enter` | enter the points (Enter → Team B → save) | – | – | – |
+| `R` / `F` | – | answer right / wrong | answer right / wrong (or only half right) | answer right / wrong or "don't know" |
+| `U` | – | – | unlock the 1-point stage | – |
+| `G` / `H` | – | – | year bonus Team A / Team B on/off | – |
+| `N` | – | – | – | no steal |
+| `1` / `2` | – | manual buzz for Team A / B (if the hardware fails) | manual buzz for Team A / B | manual buzz for Team A / B |
+| `A` / `L` | – | keyboard buzzer Team A / B (changeable) | keyboard buzzer Team A / B (changeable) | keyboard buzzer Team A / B (changeable) |
+| `Z` | undo | undo | undo | undo |
+
+In Board Meeting the field is picked **by click** in the host board.
 
 - `Space` always does what is shown under **"Next step"** at the top of the host. `Z` undoes the last action, as often as you like.
 - The legend in the host always shows the keys that currently apply. Everything also works by clicking.
@@ -187,6 +190,40 @@ The country name and the full flag never reach the TV before the reveal. The hos
 **Host:** cheat sheet with song number, title, artist, year and cover, the next song, the current step (Ready → 2-point stage → 1-point stage → Reveal → Year → Result), the buzzer status of both teams (open, answering, locked for this song), the points of this song, the game points and a list of all songs played so far. `Z` undoes every step (buzz, judgement, stage, bonus, song change).
 
 **Content check:** **"Check content"** next to Jam Session shows all 15 songs with cover, title, artist and year. Use it before the evening. It is never shown on the TV.
+
+## Game 4: Board Meeting
+
+**Rules:** a board with 5 categories × 4 questions (200, 400, 600, 1000). The teams take turns – Team A starts, then strictly alternating after every question (also after a steal, also after a right answer).
+
+| | Points |
+|---|---|
+| Right (team whose turn it is) | + full value |
+| Wrong or "don't know" | − half the value |
+| Steal right (other team, after a wrong answer) | + half the value |
+| Steal wrong | − a quarter of the value |
+| No steal | 0 |
+
+Amounts are always whole numbers (1000 → 500 and 250). Game points can go negative. No special fields, no double stakes. The factors are in `formats/board-meeting/content.json` → `factors`.
+
+**One question, step by step:**
+
+1. The board on the TV shows whose pick it is ("Team A's pick"). The team names category and value out loud – you **click the field** in the host board.
+2. The TV zooms from the field into the question screen: category, value, the question and the team. The answer is only in the host (with accepted alternatives and hints).
+3. The team answers out loud – no timer, you decide. `R` right → full value, the reveal follows. `F` wrong / don't know → minus half, the **steal phase** starts.
+4. **Steal phase:** only the other team's buzzer is open (the team that had the question stays locked; its buzzer is ignored). The TV still shows the question, with "Steal chance · Team B – buzz now". `N` ends it without a steal (0 points).
+5. When the other team buzzes, the TV shows **STEAL** with the team name. The team gives exactly one answer: `R` = + half, `F` = − a quarter.
+6. **Reveal:** the right answer and the points of this question ("Team A −300 · Team B +150"), then the score bottom right updates. The points are booked here. `Space`: back to the board (the field is now used), the other team picks.
+
+`Space` does nothing while a question is open, so nothing is revealed by accident. `Z` undoes every step (pick, judgement, buzz, steal, reveal) – including whose turn it is.
+
+**Special questions:**
+- **Pop Culture 1000** (One Direction): only right if all five names are right – no partial points. The note is in the host.
+- **Landmarks:** the question shows a picture, as large as possible and never cropped, on a dark field. Small pictures are enlarged at most 2×, so they don't turn into mush.
+- **Animals (drawing):** after the click the host shows the animal – **only there**. The TV only shows "DRAW!", the team and the value; never the animal, never a time. Whisper the animal to one player of the team whose turn it is; they draw it for their team. You time 30 seconds yourself. `R` = guessed in time (full value), `F` = time up or wrong (− half), then the normal steal phase: the other team buzzes and names the animal. The reveal shows the animal large.
+
+**End:** after all 20 fields `Space` leads to the game winner (more game points wins, tie = both), the standings and 4 global points. "End game" (with confirmation) ends earlier at any time. The points of a question that is still open (not revealed yet) are not counted then. There is no break after game 4.
+
+**Content check:** **"Check content"** next to Board Meeting shows all 20 questions with value, answer, alternatives, hints and the pictures, plus the four animals. It is never shown on the TV.
 
 ---
 
@@ -255,6 +292,23 @@ File: `formats\last-one-talking\content.json`. The order in the file is the orde
 - **Change a song:** edit the entry. **Add a song:** add an entry and put its cover into `covers/`. **Remove a song:** delete the entry.
 - **Replace a cover:** put a square JPG (or PNG/WebP) into `formats/jam-session/covers/` with the same file name, then restart with `npm start` – the covers are built into the page at the start. The covers are 800×800; on a 4K TV they are scaled up slightly. For a fully sharp picture in 4K, use about 1400×1400.
 - A missing cover file doesn't block the game: the TV shows a test-card placeholder with the song number, the host a warning. An entry without title, artist or year is skipped (warning in the host).
+- Afterwards: "Check content" in the host.
+
+### Questions and pictures (Board Meeting)
+
+`formats/board-meeting/content.json`: 5 categories in board order, each with `name`, `type` and 4 questions.
+
+```json
+{ "name": "History", "type": "text", "questions": [
+  { "value": 600, "question": "Which ancient civilization …?", "answer": "The Inca", "alternatives": ["Andean", "Moche"] }
+] }
+```
+
+- `type`: `text` (question), `image` (picture + question, `"image": "600-petra.jpg"`), `drawing` (`"animal": "Cow"` instead of question and answer).
+- `alternatives` (optional): other accepted answers – host only. `hostNote` (optional): a hint for you – host only.
+- **Change a question:** edit the entry. **Replace a picture:** put a JPG/PNG/WebP into `formats/board-meeting/images/` (same file name, or change `image`), then restart with `npm start` – pictures are built into the page at the start. Any format and size; larger pictures look better on the TV.
+- A missing picture doesn't block the game: the TV shows a test-card placeholder, the host a warning. An incomplete question is shown as used and can't be picked (warning in the host).
+- `factors`: the point rules (right ×1, wrong −×0.5, steal right ×0.5, steal wrong −×0.25).
 - Afterwards: "Check content" in the host.
 
 ### Countries (Countrivia)
