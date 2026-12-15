@@ -88,6 +88,8 @@ function mountScreen(root) {
   const answerName = h('span', { class: 'ctv-answer-name display' });
   const answer = h('div', { class: 'ctv-answer', hidden: true }, answerName, h('span', { class: 'ctv-answer-label label' }, 'is answering'));
   const flash = h('div', { class: 'ctv-flash display', 'aria-hidden': 'true' }, 'Wrong');
+  // Remove the class once it has played: otherwise showing the area again (after a reveal) replays it
+  flash.addEventListener('animationend', () => flash.classList.remove('is-playing'));
 
   // ---- Reveal
   const rvKicker = h('div', { class: 'ctv-rv-kicker label' });
@@ -147,6 +149,7 @@ function mountScreen(root) {
 
       // ---- Reveal
       if (resolved) {
+        flash.classList.remove('is-playing');
         setText(rvKicker, `Reveal · Country ${fv.countryNr} of ${fv.countryTotal}`);
         if (rvName.textContent !== fv.name) {
           setText(rvName, fv.name);
