@@ -136,6 +136,8 @@ function mountScreen(root) {
   const stealTeam = h('span', { class: 'bm-steal-team label' });
   const steal = h('div', { class: 'bm-steal', hidden: true }, h('span', { class: 'bm-steal-word display' }, 'Steal'), stealTeam);
   const flash = h('div', { class: 'bm-flash display', 'aria-hidden': 'true' }, 'Wrong');
+  // Remove the class once it has played: otherwise showing the area again (after a reveal) replays it
+  flash.addEventListener('animationend', () => flash.classList.remove('is-playing'));
 
   const el = h('div', { class: 'bm-screen' }, board, panelBg, panel, steal, flash);
   root.append(el);
