@@ -686,3 +686,46 @@ body.is-offline .host-main {
   display: inline-flex;
   gap: 6px;
 }
+
+/* ---------------------------------------------------------------- Sound */
+
+.sound-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.sound-mute.is-muted {
+  border-color: var(--red);
+  background: rgba(201, 54, 46, 0.3);
+}
+.sound-volume {
+  flex: 1;
+  accent-color: var(--paper);
+}
+.sound-volume-text {
+  width: 48px;
+  text-align: right;
+  font-size: 14px;
+}
+.sound-status {
+  margin: 8px 0 12px;
+  font-size: 13px;
+  color: var(--paper-dim);
+}
+.sound-status.is-warning {
+  color: #f0c86a;
+}
+.sound-test-label {
+  margin-bottom: 6px;
+  font-size: 11px;
+  color: var(--paper-dim);
+}
+.sound-test {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+}
+.sound-test-btn {
+  justify-content: center;
+  font-size: 13px;
+}

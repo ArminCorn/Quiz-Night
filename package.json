@@ -14,7 +14,8 @@
     "dev": "node server/index.js --dev",
     "test": "node --test \"test/**/*.test.js\"",
     "country": "node scripts/country.js",
-    "world-map": "node scripts/world-map.js"
+    "world-map": "node scripts/world-map.js",
+    "sounds": "node scripts/make-sounds.mjs"
   },
   "dependencies": {
     "@fontsource-variable/archivo": "^5.2.8",

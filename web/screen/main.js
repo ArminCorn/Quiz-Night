@@ -5,7 +5,6 @@ import '../styles/base.css';
 import './screen.css';
 import { connect } from '../core/connection.js';
 import { h } from '../core/dom.js';
-import { initSounds, playSound } from '../core/sound.js';
 import { createGamepadReader } from '../core/buzzer.js';
 import { fitStage } from '../core/stage.js';
 import { createChapters } from './parts.js';
@@ -20,7 +19,6 @@ async function start() {
   const config = await fetch('/api/config')
     .then((r) => r.json())
     .catch(() => ({ title: 'Quiz Night' }));
-  if (!preview) initSounds();
 
   const stage = document.getElementById('stage');
   fitStage(stage);
@@ -51,7 +49,7 @@ async function start() {
       const view = msg.view;
       const animate = Boolean(msg.animate) && prev !== null;
 
-      if (!preview) for (const effect of msg.effects ?? []) if (effect.sound) playSound(effect.sound);
+      // Sounds are played by the host window only (see web/core/sound.js)
 
       chapters.update(view);
 

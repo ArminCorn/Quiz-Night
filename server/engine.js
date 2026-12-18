@@ -72,8 +72,11 @@ export function createEngine(registry, { globalPoints = {}, halfTimeAfterGame = 
         assertInt(amount, 'Points');
         draft.formatPoints[team] += amount;
       },
-      sound(name) {
-        if (typeof name === 'string' && name) fx.effects.push({ sound: name });
+      // sound('reveal') or sound('roundEnd', { delay: 900 }) – delay in ms (played by the host window)
+      sound(name, { delay = 0 } = {}) {
+        if (typeof name !== 'string' || !name) return;
+        const ms = Number.isFinite(delay) ? Math.min(10000, Math.max(0, Math.round(delay))) : 0;
+        fx.effects.push(ms ? { sound: name, delay: ms } : { sound: name });
       },
       endFormat() {
         fx.endFormat = true;

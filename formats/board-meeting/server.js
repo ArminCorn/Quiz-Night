@@ -93,7 +93,7 @@ function finish(s, api, outcome) {
   for (const t of TEAMS) if (s.pending[t] !== 0) api.addPoints(t, s.pending[t]);
   s.log.push({ c: s.current.c, q: s.current.q, category: s.categories[s.current.c].name, value: q.value, turn: s.turn, outcome, A: s.pending.A, B: s.pending.B });
   api.buzzer.reset();
-  api.sound('reveal');
+  api.sound('reveal', { delay: 600 }); // after the correct / wrong sound, not on top of it
 }
 
 export default {

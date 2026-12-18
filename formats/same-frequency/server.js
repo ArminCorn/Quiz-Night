@@ -77,7 +77,9 @@ export default {
         if (total !== 0) api.addPoints(round.team, total);
         s.results.push({ nr: s.index + 1, team: round.team, category: round.category, marks: [...s.marks], total });
         s.step = 'result';
-        // the TV plays correct / wrong per field and roundEnd itself, one after another
+        // Sounds in step with the tiles on the TV (TILE_START / TILE_GAP / TOTAL_GAP in client.js)
+        s.marks.forEach((m, i) => api.sound(m === 'exact' ? 'correct' : 'wrong', { delay: 500 + i * 650 }));
+        api.sound('roundEnd', { delay: 500 + (s.marks.length - 1) * 650 + 450 });
         api.label(`Round ${s.index + 1} closed: ${api.teams[round.team]} ${total >= 0 ? '+' : '−'}${Math.abs(total)}`);
         return;
       }

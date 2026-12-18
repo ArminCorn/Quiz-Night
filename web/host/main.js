@@ -6,6 +6,8 @@ import { formatNumber, h, setText } from '../core/dom.js';
 import { allFormatClients, formatClient, resolveLabel } from '../core/formats.js';
 import { createGamepadReader } from '../core/buzzer.js';
 import { createBuzzerPanel } from './buzzer-panel.js';
+import { initSounds, playSound } from '../core/sound.js';
+import { createSoundPanel } from './sound-panel.js';
 
 const TEAMS = ['A', 'B'];
 const PHASE_NAMES = { lobby: 'Overview', intro: 'Intro', play: 'Game running', summary: 'Standings' };
@@ -151,6 +153,10 @@ const legendPanel = panel('Keyboard shortcuts', legendList);
 const chapterList = h('ol', { class: 'chapter-list' });
 const chapterPanel = panel('Running order', chapterList);
 
+// Sound (only the host window plays sounds)
+const soundPanel = createSoundPanel();
+initSounds().then(() => soundPanel.refresh());
+
 const toasts = h('div', { class: 'toasts', 'aria-live': 'polite' });
 
 app.append(
@@ -159,7 +165,7 @@ app.append(
     'main',
     { class: 'host-main' },
     h('div', { class: 'col col-left' }, nextPanel, phasePanel, points.el),
-    h('div', { class: 'col col-right' }, previewPanel, undoPanel, legendPanel, chapterPanel),
+    h('div', { class: 'col col-right' }, previewPanel, undoPanel, legendPanel, chapterPanel, soundPanel.el),
   ),
   buzzerPanel.el,
   checkPanel,
@@ -187,6 +193,7 @@ function onSettings(msg) {
 
 function onState(msg) {
   view = msg.view;
+  for (const effect of msg.effects ?? []) if (effect.sound) playSound(effect.sound, effect.delay ?? 0);
   render();
 }
 

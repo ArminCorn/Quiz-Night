@@ -118,7 +118,7 @@ export default {
           const A = songPoints(s, 'A');
           const B = songPoints(s, 'B');
           s.results.push({ nr: song.nr, title: song.title, artist: song.artist, hit: s.hit, bonus: { ...s.bonus }, A, B });
-          api.sound('roundEnd');
+          // no sound here: during Jam Session the website only sounds on buzz, right, wrong and reveal
           api.label(`Song ${s.index + 1}: ${api.teams.A} +${A} · ${api.teams.B} +${B}`);
           return;
         }
