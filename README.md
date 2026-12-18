@@ -86,7 +86,7 @@ The picture is 16:9 and scales cleanly from 1920×1080 to 3840×2160 (Windows sc
 | 5 | Same Frequency | 5 |
 | 6 | Survey Says | 6 |
 
-Survey Says is **not built yet**: it appears in the chapter bar and are marked "not built yet" in the host; it cannot be started.
+All six games are built.
 
 **Flow of every game:**
 
@@ -115,21 +115,27 @@ Overview ──Space──▶ Intro (GAME 01, name, two rule lines)
 
 ### Keyboard shortcuts (host window)
 
-| Key | Last One Talking | Countrivia | Jam Session | Board Meeting | Same Frequency |
-|---|---|---|---|---|---|
-| `Space` | next step | next clue / reveal without a hit / next country | start song / reveal / show year / song result / next song | from the reveal back to the board | start round / close round / next round |
-| `Enter` | enter the points (Enter → Team B → save) | – | – | – | – |
-| `R` / `F` | – | answer right / wrong | answer right / wrong (or only half right) | answer right / wrong or "don't know" | – |
-| `U` | – | – | unlock the 1-point stage | – | – |
-| `G` / `H` | – | – | year bonus Team A / Team B on/off | – | – |
-| `N` | – | – | – | no steal | – |
-| `1` / `2` | – | manual buzz for Team A / B (if the hardware fails) | manual buzz for Team A / B | manual buzz for Team A / B | – |
-| `E` / `O` / `W` | – | – | – | – | Exact / Off by one / Further for the highlighted row |
-| `↑` / `↓` | – | – | – | – | highlight the row above / below |
-| `A` / `L` | – | keyboard buzzer Team A / B (changeable) | keyboard buzzer Team A / B (changeable) | keyboard buzzer Team A / B (changeable) | – (no buzzers) |
-| `Z` | undo | undo | undo | undo | undo |
+| Key | Last One Talking | Countrivia | Jam Session | Board Meeting | Same Frequency | Survey Says |
+|---|---|---|---|---|---|---|
+| `Space` | next step | next clue / reveal without a hit / next country | start song / reveal / show year / song result / next song | from the reveal back to the board | start round / close round / next round | open the face-off / next round |
+| `Enter` | enter the points (Enter → Team B → save) | – | – | – | – | – |
+| `R` / `F` | – | answer right / wrong | answer right / wrong (or only half right) | answer right / wrong or "don't know" | – | – |
+| `U` | – | – | unlock the 1-point stage | – | – | – |
+| `G` / `H` | – | – | year bonus Team A / Team B on/off | – | – | – |
+| `N` | – | – | – | no steal | – | – |
+| `1` / `2` | – | manual buzz for Team A / B (if the hardware fails) | manual buzz for Team A / B | manual buzz for Team A / B | – | reveal answer 1 / 2 (see `1`–`8`) |
+| `E` / `O` / `W` | – | – | – | – | Exact / Off by one / Further for the highlighted row | – |
+| `↑` / `↓` | – | – | – | – | highlight the row above / below | – |
+| `1`–`8` | – | – | – | – | – | reveal answer 1–8 |
+| `X` | – | – | – | – | – | wrong (face-off: big X only) / strike |
+| `B` | – | – | – | – | – | face-off: reopen the buzzers |
+| `Q` / `P` | – | – | – | – | – | face-off winner Team A / B |
+| `D` / `K` | – | – | – | – | – | Team A / B plays (after "Play" or "Pass") |
+| `V` | – | – | – | – | – | after the round: reveal the remaining answers |
+| `A` / `L` | – | keyboard buzzer Team A / B (changeable) | keyboard buzzer Team A / B (changeable) | keyboard buzzer Team A / B (changeable) | – (no buzzers) | keyboard buzzer Team A / B (face-off) |
+| `Z` | undo | undo | undo | undo | undo | undo |
 
-In Board Meeting the field is picked **by click** in the host board. In Same Frequency every row also has three buttons.
+In Board Meeting the field is picked **by click** in the host board. In Same Frequency every row also has three buttons. In Survey Says the manual buzz is a button in the host (the digits reveal answers).
 
 - `Space` always does what is shown under **"Next step"** at the top of the host. `Z` undoes the last action, as often as you like.
 - The legend in the host always shows the keys that currently apply. Everything also works by clicking.
@@ -258,6 +264,30 @@ Points are always for the team of the round. Game points can go negative. No tim
 
 ---
 
+## Game 6: Survey Says
+
+**Rules (Family Feud, no multiplier, no fast money, no timer):** 11 rounds. Every round is a survey question with 7 or 8 answers whose points add up to 100. Whether a spoken answer matches an answer on the board is your decision alone.
+
+**One round, step by step:**
+
+1. **Face-off.** Call one player per team to the buzzers, then `Space`: the question appears, both buzzers open.
+2. The first to buzz is shown large and answers. Reveal the matching answer (`1`–`8` or click – the points go into the **bank**) or press `X` (big X, **not** a strike).
+3. Not the top answer? The other player answers (no buzzer) – reveal or `X`. The higher answer wins. Neither on the board? `B` reopens the buzzers.
+4. You pick the face-off winner: `Q` (Team A) or `P` (Team B). The website does not decide this itself.
+5. The winner says "Play" or "Pass". You pick the team that plays: `D` (Team A) or `K` (Team B).
+6. **Playing.** The team names answers one after another: reveal (`1`–`8`, the field flips) or `X` = strike (big red X, strikes count up).
+7. All answers revealed → the team gets the bank.
+8. **3 strikes → steal:** the TV shows STEAL with the other team. They confer and give exactly one answer. Revealed → the answer's points go into the bank and the **whole bank** goes to the stealing team. `X` → the bank goes to the playing team.
+9. **Round end:** the TV shows who gets the bank and how much; then the score bottom right updates. `V` reveals the remaining answers (dimmed, no points). `Space`: next round.
+
+`Space` does nothing in the middle of a round, so nothing is skipped by accident. `Z` undoes every step (buzz, reveal, X, face-off winner, play/pass, steal, bank, reveal the rest, next round). If a buzzer fails, use the "Manual buzz" buttons in the host.
+
+**End:** after round 11 `Space` leads to the game winner (more game points wins, tie = both), the standings and 6 global points. "End game" (with confirmation) ends earlier at any time; the bank of an unfinished round is then not counted.
+
+**Content check:** **"Check content"** next to Survey Says shows all 11 rounds with answers, points and accepted variants, and the sum of each round. A round that does not add up to 100 is marked and listed as a warning.
+
+---
+
 ## Buzzers: set up and test
 
 The buzzers (arcade buttons on a USB encoder) appear in the browser as **one gamepad with several buttons**.
@@ -356,6 +386,20 @@ File: `formats\last-one-talking\content.json`. The order in the file is the orde
 - `points`: `exact`, `offByOne`, `further` (default 3, −1, −2).
 - An incomplete round is skipped (warning in the host).
 - Afterwards: "Check content" in the host.
+
+### Survey (Survey Says)
+
+`formats/survey-says/content.json`: the rounds in order of play.
+
+```json
+{ "question": "Name a pizza topping.", "answers": [
+  { "text": "Cheese", "points": 27, "alternatives": ["mozzarella", "burrata"] }
+] }
+```
+
+- 1 to 8 answers per round (normally 7 or 8), highest first. The points of a round must add up to 100 – otherwise the host shows a warning.
+- `alternatives` (optional): accepted variants – host only, never on the TV.
+- Changes apply the next time the game starts (no restart needed). Afterwards: "Check content" in the host.
 
 ### Countries (Countrivia)
 

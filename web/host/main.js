@@ -431,6 +431,7 @@ function activeShortcuts(v) {
         key: s.key.toLowerCase(),
         keyLabel: s.keyLabel ?? s.key.toUpperCase(),
         label: resolveLabel(s.label, v),
+        legend: s.legend !== false, // e.g. 1–8 share one line in the legend
         run: s.buzz
           ? () => buzz(s.buzz, 'manual')
           : s.hostCommand
@@ -455,7 +456,7 @@ function activeShortcuts(v) {
 }
 
 function renderLegend(v) {
-  const items = activeShortcuts(v).flatMap((s) => [h('dt', {}, h('kbd', {}, s.keyLabel)), h('dd', {}, s.label)]);
+  const items = activeShortcuts(v).filter((s) => s.legend !== false).flatMap((s) => [h('dt', {}, h('kbd', {}, s.keyLabel)), h('dd', {}, s.label)]);
   legendList.replaceChildren(...items);
 }
 

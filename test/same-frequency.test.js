@@ -57,7 +57,7 @@ test('Registry: Same Frequency is playable as game 5 in red, 10 rounds, no warni
   assert.equal(entry.playable, true);
   assert.equal(entry.color, '#C9362E');
   assert.equal(registry.order.findIndex((f) => f.id === 'same-frequency'), 4);
-  assert.equal(registry.get('survey-says').playable, false);
+  assert.equal(registry.get('survey-says').playable, true);
   const data = mod.checkView(content);
   assert.deepEqual(data.warnings, []);
   assert.equal(data.rows, 4);
