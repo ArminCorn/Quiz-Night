@@ -104,6 +104,8 @@ function onCheck(msg) {
 
 // Half-time break on/off – possible at any time
 const halfTimeBtn = h('button', { class: 'btn btn-ghost', onClick: () => send('core', 'toggleHalfTime') }, 'Half-time break');
+// Final screen (WINNER / IT'S A TIE!) on/off – possible at any time
+const finaleBtn = h('button', { class: 'btn btn-ghost', onClick: () => send('core', 'toggleFinale') }, 'Final screen');
 
 const header = h(
   'header',
@@ -115,6 +117,7 @@ const header = h(
     { class: 'header-right' },
     h('span', { class: 'status' }, statusDot, statusText),
     halfTimeBtn,
+    finaleBtn,
     h('button', { class: 'btn btn-ghost', onClick: () => buzzerPanel.open() }, 'Buzzer'),
     h('button', { class: 'btn btn-ghost', onClick: openScreenWindow }, 'Open TV window'),
     h('button', { class: 'btn btn-danger-ghost', onClick: newGame }, 'New game'),
@@ -199,10 +202,13 @@ function onState(msg) {
 
 function render() {
   const v = view;
-  setText(phaseBadge, v.halfTime ? 'Half-time break' : PHASE_NAMES[v.phase] ?? v.phase);
-  phaseBadge.style.setProperty('--c', v.halfTime ? 'var(--paper)' : v.current?.color ?? 'var(--paper-faint)');
+  setText(phaseBadge, v.finale ? 'Final screen' : v.halfTime ? 'Half-time break' : PHASE_NAMES[v.phase] ?? v.phase);
+  phaseBadge.style.setProperty('--c', v.finale || v.halfTime ? 'var(--paper)' : v.current?.color ?? 'var(--paper-faint)');
   setText(halfTimeBtn, v.halfTime ? 'End half-time break' : 'Half-time break');
   halfTimeBtn.classList.toggle('is-on', v.halfTime);
+  halfTimeBtn.disabled = v.finale;
+  setText(finaleBtn, v.finale ? 'Close final screen' : 'Final screen');
+  finaleBtn.classList.toggle('is-on', v.finale);
 
   // Next step
   const step = nextStep(v);
@@ -234,6 +240,13 @@ function render() {
 // ================================================================ Next step
 
 function nextStep(v) {
+  if (v.finale) {
+    return {
+      label: 'The final screen is on.',
+      detail: 'Space does nothing now. "Close final screen" (top right) brings back the TV picture from before.',
+      disabled: true,
+    };
+  }
   if (v.halfTime) {
     const back = v.phase === 'lobby' ? 'the overview' : v.current ? v.current.name : 'the game';
     return { label: 'End the half-time break', detail: `The TV goes back to ${back}.` };
@@ -242,7 +255,7 @@ function nextStep(v) {
     case 'lobby':
       return v.next
         ? { label: `Start ${v.next.name}`, detail: 'The TV shows the intro screen of the game.' }
-        : { label: 'All playable games have been played.', disabled: true };
+        : { label: 'Open the final screen', detail: 'All games played – the TV shows WINNER (or IT\'S A TIE!) with the final standings.' };
     case 'intro':
       return { label: `End intro – ${v.current.name} begins`, detail: 'The lower third slides in, the game points appear.' };
     case 'play': {
@@ -254,7 +267,11 @@ function nextStep(v) {
       if (s.step === 'result') {
         return { label: 'Show the standings', detail: `Then global points: ${v.teams.A} +${s.add.A}, ${v.teams.B} +${s.add.B}.` };
       }
-      if (s.applied) return { label: 'Back to the overview', detail: 'The TV shows the overall standings and the next game.' };
+      if (s.applied) {
+        return v.next
+          ? { label: 'Back to the overview', detail: 'The TV shows the overall standings and the next game.' }
+          : { label: 'Open the final screen', detail: 'The TV shows WINNER (or IT\'S A TIE!) and the final standings.' };
+      }
       return {
         label: 'Add the global points to the standings',
         detail: `${v.teams.A} +${s.add.A}, ${v.teams.B} +${s.add.B} – the numbers count up.`,
@@ -313,7 +330,7 @@ function createLobbyPhase(v) {
         hint,
         x.next
           ? `Space starts ${x.next.name}. To start a different game, use the running order on the right.`
-          : 'All playable games have been played.',
+          : 'All games have been played. Space opens the final screen; the button "Final screen" at the top opens and closes it at any time.',
       );
     },
   };

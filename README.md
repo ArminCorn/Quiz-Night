@@ -85,6 +85,7 @@ The picture is 16:9 and scales cleanly from 1920×1080 to 3840×2160 (Windows sc
 | 4 | Board Meeting | 4 |
 | 5 | Same Frequency | 5 |
 | 6 | Survey Says | 6 |
+| – | **Final screen** (WINNER) | – |
 
 All six games are built.
 
@@ -98,6 +99,7 @@ Overview ──Space──▶ Intro (GAME 01, name, two rule lines)
          ──Space──▶ Standings (overall + global points)
          ──Space──▶ Global points count up
          ──Space──▶ Overview (standings, "Up next")
+                    after game 3: Half-Time Break · after game 6: final screen
 ```
 
 - **Game points** are counted by each game according to its own rules and shown bottom right on the TV.
@@ -112,6 +114,13 @@ Overview ──Space──▶ Intro (GAME 01, name, two rule lines)
 - After the standings of **game 3**, Space automatically shows the **Half-Time Break** screen with the current standings. Space ends it.
 - The button **"Half-time break"** at the top of the host opens and closes it **at any time** (also mid-game – the game then continues exactly where it was).
 - During the break, buzzers and game keys are paused.
+
+### Final screen
+
+- After the standings of **game 6**, Space opens the **final screen**: "WINNER" and the team name large, below it the final global points of both teams (sound `finale`). On a tie: **"IT'S A TIE!"** with both teams.
+- The button **"Final screen"** at the top of the host opens and closes it **at any time** (it always shows the current overall standings). Closing it brings back what the TV showed before.
+- While it is on, Space does nothing (so it cannot be closed by accident); buzzers and game keys are paused. `Z` undoes the opening.
+- In the overview after the last game, Space opens it again.
 
 ### Keyboard shortcuts (host window)
 
@@ -594,7 +603,7 @@ export default {
 ```
 server/
   index.js       HTTP + WebSocket (/ws), pages /screen /host, listens on 127.0.0.1 only
-  engine.js      core actions and phases, half-time break, global points, views per role
+  engine.js      core actions and phases, half-time break, final screen, global points, views per role
   store.js       state, undo history, saving to data/state.json
   registry.js    reads formats/index.js, loads the games' server.js
   settings.js    device settings (buzzer mapping) in data/settings.json

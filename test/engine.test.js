@@ -280,6 +280,70 @@ test('Half-time break: after the configured game, toggle any time, Space ends it
   assert.equal(s.halfTime, false);
 });
 
+test('Final screen: after the standings of the last game, toggle any time, Space does nothing', () => {
+  const engine = createEngine(fakeRegistry());
+  let s = createInitialState(config);
+  const run = (scope, name, payload) => {
+    const r = engine.dispatch(s, { scope, name, payload });
+    s = r.state;
+    return r;
+  };
+  assert.equal(s.finale, false);
+  run('core', 'next'); // intro
+  run('core', 'next'); // play
+  run('format', 'tap', { team: 'A' });
+
+  // Opened by hand during a game: game actions, buzzers, Space and the break are blocked
+  let r = run('core', 'toggleFinale');
+  assert.equal(s.finale, true);
+  assert.deepEqual(r.effects, [{ sound: 'finale' }]);
+  assert.equal(r.label, 'Final screen opened');
+  assert.equal(engine.view(s, 'screen').finale, true);
+  assert.throws(() => run('format', 'tap', { team: 'A' }), /final screen is on/);
+  assert.throws(() => run('core', 'next'), /final screen is on/);
+  assert.throws(() => run('core', 'toggleHalfTime'), /final screen is on/);
+  assert.equal(run('core', 'buzz', { team: 'A' }).changed, false);
+  assert.equal(run('core', 'toggleFinale', { on: true }).changed, false);
+  r = run('core', 'toggleFinale');
+  assert.equal(s.finale, false);
+  assert.equal(r.label, 'Final screen closed');
+  assert.deepEqual(r.effects, []);
+  assert.equal(s.phase, 'play');
+  run('format', 'tap', { team: 'A' });
+  assert.deepEqual(s.formatPoints, { A: 2, B: 0 });
+
+  // Last game (the only playable one): standings → Space → final screen
+  run('core', 'endFormat');
+  run('core', 'next'); // standings
+  r = run('core', 'next'); // add
+  assert.equal(s.finale, false);
+  assert.deepEqual(r.effects, [{ sound: 'scoreUpdate' }]);
+  r = run('core', 'next');
+  assert.equal(s.phase, 'lobby');
+  assert.equal(s.finale, true);
+  assert.equal(s.halfTime, false);
+  assert.deepEqual(r.effects, [{ sound: 'finale' }]);
+  assert.deepEqual(s.totalPoints, { A: 1, B: 0 });
+  assert.throws(() => run('core', 'next'), ActionError);
+  assert.throws(() => run('core', 'startFormat', { id: 'tap' }), ActionError);
+
+  // Total-point corrections stay possible (the TV updates the final screen)
+  run('core', 'adjustPoints', { team: 'B', delta: 1, scope: 'total' });
+  assert.deepEqual(engine.view(s, 'screen').totalPoints, { A: 1, B: 1 });
+
+  // Closed → overview with the final standings; Space opens it again
+  run('core', 'toggleFinale', { on: false });
+  assert.equal(s.finale, false);
+  assert.equal(engine.view(s, 'host').next, null);
+  r = run('core', 'next');
+  assert.equal(s.finale, true);
+  assert.deepEqual(r.effects, [{ sound: 'finale' }]);
+
+  // A broken value in the saved state is repaired
+  assert.equal(engine.sanitize({ ...s, finale: 'yes' }).finale, false);
+  assert.equal(engine.sanitize({ ...s, finale: true }).finale, true);
+});
+
 test('Not built games cannot be started', () => {
   const engine = createEngine(fakeRegistry());
   const s = createInitialState(config);
