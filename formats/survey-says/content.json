@@ -1,0 +1,146 @@
+{
+  "_note": "Rounds for Survey Says, order = order of play. Each round: question and 7 or 8 answers (text, points, optional alternatives = accepted variants, host only). The points of a round must add up to 100.",
+  "introRules": ["Guess the most popular answers from our campus survey.", "Three strikes and the other team can steal the bank."],
+  "rounds": [
+    {
+      "question": "Name a country you would emigrate to.",
+      "answers": [
+        { "text": "Spain", "points": 29 },
+        { "text": "Switzerland", "points": 21 },
+        { "text": "Denmark", "points": 13 },
+        { "text": "Canada", "points": 11 },
+        { "text": "Portugal", "points": 10 },
+        { "text": "Italy", "points": 8 },
+        { "text": "Australia", "points": 8 }
+      ]
+    },
+    {
+      "question": "Name an ice cream flavor.",
+      "answers": [
+        { "text": "Chocolate", "points": 27 },
+        { "text": "Vanilla", "points": 16 },
+        { "text": "Stracciatella", "points": 16 },
+        { "text": "Strawberry", "points": 12 },
+        { "text": "Lemon", "points": 12 },
+        { "text": "Pistachio", "points": 8 },
+        { "text": "Mango", "points": 6 },
+        { "text": "Yogurt", "points": 3 }
+      ]
+    },
+    {
+      "question": "Name a sport you like to play or watch.",
+      "answers": [
+        { "text": "Football (soccer)", "points": 43, "alternatives": ["soccer"] },
+        { "text": "Tennis", "points": 17 },
+        { "text": "Handball", "points": 9 },
+        { "text": "Volleyball", "points": 7 },
+        { "text": "Yoga", "points": 7 },
+        { "text": "Esports", "points": 6 },
+        { "text": "Swimming", "points": 6 },
+        { "text": "Dancing", "points": 5 }
+      ]
+    },
+    {
+      "question": "Name a fun non-alcoholic drink.",
+      "answers": [
+        { "text": "Cola", "points": 27 },
+        { "text": "Lemonade / soda", "points": 27, "alternatives": ["Sprite", "Fanta", "Limo", "any soda"] },
+        { "text": "Juice spritzer", "points": 14, "alternatives": ["apple spritzer", "Apfelschorle"] },
+        { "text": "Spezi", "points": 9, "alternatives": ["cola-orange mix"] },
+        { "text": "Club-Mate", "points": 9, "alternatives": ["Mate"] },
+        { "text": "Red Bull", "points": 7 },
+        { "text": "Coffee", "points": 7 }
+      ]
+    },
+    {
+      "question": "Name an alcoholic drink you like.",
+      "answers": [
+        { "text": "Beer", "points": 45 },
+        { "text": "Wine", "points": 14 },
+        { "text": "Aperol Spritz", "points": 10 },
+        { "text": "Gin & Tonic", "points": 9, "alternatives": ["gin", "gin cocktails"] },
+        { "text": "Skinny Bitch", "points": 7, "alternatives": ["vodka soda"] },
+        { "text": "Limoncello", "points": 5 },
+        { "text": "Vodka", "points": 5 },
+        { "text": "Tequila", "points": 5 }
+      ]
+    },
+    {
+      "question": "Name a superpower you would like to have.",
+      "answers": [
+        { "text": "Flying", "points": 38 },
+        { "text": "Invisibility", "points": 17 },
+        { "text": "Teleportation", "points": 17, "alternatives": ["beaming"] },
+        { "text": "Mind reading", "points": 11, "alternatives": ["telepathy"] },
+        { "text": "Controlling time", "points": 8, "alternatives": ["time manipulation", "stopping time"] },
+        { "text": "Breathing underwater", "points": 3 },
+        { "text": "Telekinesis", "points": 3 },
+        { "text": "Super speed", "points": 3 }
+      ]
+    },
+    {
+      "question": "Name something people eat at 3 a.m.",
+      "answers": [
+        { "text": "Kebab (Döner)", "points": 24, "alternatives": ["Döner"] },
+        { "text": "Sweets / chocolate", "points": 15, "alternatives": ["candy", "Snickers", "Nutella"] },
+        { "text": "Pasta / noodles", "points": 15, "alternatives": ["ramen", "spaghetti"] },
+        { "text": "Pizza", "points": 11 },
+        { "text": "Sandwich", "points": 11 },
+        { "text": "Chips (crisps)", "points": 9, "alternatives": ["crisps"] },
+        { "text": "Cereal", "points": 8 },
+        { "text": "Cheese", "points": 7 }
+      ]
+    },
+    {
+      "question": "Name a pizza topping.",
+      "answers": [
+        { "text": "Cheese", "points": 27, "alternatives": ["mozzarella", "burrata"] },
+        { "text": "Salami", "points": 26, "alternatives": ["pepperoni (if the sausage is meant)"] },
+        { "text": "Mushrooms", "points": 15 },
+        { "text": "Pineapple", "points": 11 },
+        { "text": "Chili peppers", "points": 8, "alternatives": ["peppers", "jalapeños", "pepperoni (if the peppers are meant – ask)"] },
+        { "text": "Tuna", "points": 5 },
+        { "text": "Garlic", "points": 4 },
+        { "text": "Tomato", "points": 4 }
+      ]
+    },
+    {
+      "question": "Name the first thing you would buy with €1 million.",
+      "answers": [
+        { "text": "House", "points": 43, "alternatives": ["villa", "holiday home"] },
+        { "text": "Apartment", "points": 15 },
+        { "text": "Car", "points": 14, "alternatives": ["sports car"] },
+        { "text": "Vacation / travel", "points": 14, "alternatives": ["trip", "holiday"] },
+        { "text": "Yacht", "points": 6 },
+        { "text": "Stocks", "points": 5 },
+        { "text": "Watch", "points": 3 }
+      ]
+    },
+    {
+      "question": "Name something hot.",
+      "answers": [
+        { "text": "Coffee", "points": 20 },
+        { "text": "Tea", "points": 20 },
+        { "text": "Hot chocolate", "points": 17, "alternatives": ["cocoa"] },
+        { "text": "The sun", "points": 10 },
+        { "text": "Sauna", "points": 10 },
+        { "text": "Fire", "points": 9, "alternatives": ["fireplace"] },
+        { "text": "Soup", "points": 7 },
+        { "text": "Your partner", "points": 7, "alternatives": ["girlfriend", "boyfriend"] }
+      ]
+    },
+    {
+      "question": "Name something people can get addicted to.",
+      "answers": [
+        { "text": "Nicotine / smoking", "points": 27, "alternatives": ["cigarettes", "vapes", "snus"] },
+        { "text": "Drugs", "points": 15, "alternatives": ["cocaine", "heroin", "crack"] },
+        { "text": "Alcohol", "points": 13 },
+        { "text": "Sugar", "points": 11 },
+        { "text": "Weed", "points": 10, "alternatives": ["cannabis", "marijuana"] },
+        { "text": "Gambling", "points": 10 },
+        { "text": "Social media / phone", "points": 8, "alternatives": ["TikTok", "Instagram", "phone"] },
+        { "text": "Caffeine", "points": 6, "alternatives": ["coffee", "energy drinks"] }
+      ]
+    }
+  ]
+}

@@ -57,7 +57,7 @@ test('Registry: Same Frequency is playable as game 5 in red, 10 rounds, no warni
   assert.equal(entry.playable, true);
   assert.equal(entry.color, '#C9362E');
   assert.equal(registry.order.findIndex((f) => f.id === 'same-frequency'), 4);
-  assert.equal(registry.get('survey-says').playable, false);
+  assert.equal(registry.get('survey-says').playable, true);
   const data = mod.checkView(content);
   assert.deepEqual(data.warnings, []);
   assert.equal(data.rows, 4);
@@ -100,7 +100,17 @@ test('Round flow: start shows category and scale; all exact = +12 for the team o
   assert.deepEqual([screen().step, screen().nr, screen().team, screen().category, screen().low, screen().high], ['play', 1, 'A', 'Animals', 'Ugliest', 'Cutest']);
   fill(run, ['exact', 'exact', 'exact', 'exact']);
   const closed = space(run);
-  assert.deepEqual(sounds(closed), [], 'the TV plays the result sounds itself, one after another');
+  assert.deepEqual(
+    closed.effects.filter((e) => e.sound),
+    [
+      { sound: 'correct', delay: 500 },
+      { sound: 'correct', delay: 1150 },
+      { sound: 'correct', delay: 1800 },
+      { sound: 'correct', delay: 2450 },
+      { sound: 'roundEnd', delay: 2900 },
+    ],
+    'one sound per tile in step with the TV, then roundEnd',
+  );
   assert.equal(screen().step, 'result');
   assert.deepEqual(screen().marks, ['exact', 'exact', 'exact', 'exact']);
   assert.equal(screen().roundTotal, 12);

@@ -4,7 +4,6 @@
 // shows the category and the two ends of the scale; after the round it shows
 // how the matches went (Exact / Close / Far) and the round total.
 import { fitText, formatNumber, h, replay, setText } from '@core/dom.js';
-import { playSound } from '@core/sound.js';
 import './format.css';
 
 const TILE_START = 500; // first result tile after the round is closed (ms)
@@ -117,9 +116,6 @@ function mountScreen(root, ctx) {
     timers = [];
   };
   const later = (ms, fn) => timers.push(setTimeout(fn, ms));
-  const sound = (name) => {
-    if (!ctx?.preview) playSound(name);
-  };
   const fitCategory = () => fitText(category, { max: 160, min: 64, maxHeight: 360, step: 4 });
 
   return {
@@ -190,13 +186,11 @@ function mountScreen(root, ctx) {
       [...tiles.children].forEach((t, i) => {
         later(TILE_START + i * TILE_GAP, () => {
           t.classList.add('is-shown', 'is-entering');
-          sound(MARK[fv.marks[i]]?.sound ?? 'wrong');
         });
       });
       later(totalAt(fv.marks.length), () => {
         total.classList.add('is-shown');
         replay(total, 'is-entering');
-        sound('roundEnd');
       });
     },
     destroy() {

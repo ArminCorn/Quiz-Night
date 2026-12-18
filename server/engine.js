@@ -13,6 +13,10 @@
 // Independent of the phase, the half-time break can be switched on
 // (state.halfTime). The TV then shows the break screen; Space ends it and
 // everything continues exactly where it was.
+//
+// The final screen (state.finale): after the standings of the last game,
+// Space opens it (WINNER + team, or IT'S A TIE!). The host can also open and
+// close it at any time with a button. While it is on, Space does nothing.
 
 export const TEAMS = ['A', 'B'];
 const MAX_TEAM_NAME = 30;
@@ -33,6 +37,7 @@ export function createInitialState({ teams }) {
     formatState: null,
     introRules: [],
     halfTime: false,
+    finale: false,
     buzzer: closedBuzzer(),
   };
 }
@@ -72,8 +77,11 @@ export function createEngine(registry, { globalPoints = {}, halfTimeAfterGame = 
         assertInt(amount, 'Points');
         draft.formatPoints[team] += amount;
       },
-      sound(name) {
-        if (typeof name === 'string' && name) fx.effects.push({ sound: name });
+      // sound('reveal') or sound('roundEnd', { delay: 900 }) – delay in ms (played by the host window)
+      sound(name, { delay = 0 } = {}) {
+        if (typeof name !== 'string' || !name) return;
+        const ms = Number.isFinite(delay) ? Math.min(10000, Math.max(0, Math.round(delay))) : 0;
+        fx.effects.push(ms ? { sound: name, delay: ms } : { sound: name });
       },
       endFormat() {
         fx.endFormat = true;
@@ -158,7 +166,17 @@ export function createEngine(registry, { globalPoints = {}, halfTimeAfterGame = 
     fx.label = `${registry.get(id)?.name ?? id} finished`;
   }
 
+  const FINALE_ON = 'The final screen is on – close it first (button "Close final screen" at the top).';
+
+  function openFinale(draft, fx) {
+    draft.finale = true;
+    draft.halfTime = false;
+    fx.effects.push({ sound: 'finale' });
+    fx.label = 'Final screen opened';
+  }
+
   function runFormatAction(draft, name, payload, fx) {
+    if (draft.finale) throw new ActionError(FINALE_ON);
     if (draft.halfTime) throw new ActionError('The half-time break is on – end it first (Space).');
     if (draft.phase !== 'play') throw new ActionError('The game is not running.');
     const mod = registry.module(draft.current);
@@ -173,6 +191,7 @@ export function createEngine(registry, { globalPoints = {}, halfTimeAfterGame = 
   const core = {
     // Space bar: the next step, whatever it is.
     next(draft, payload, fx) {
+      if (draft.finale) throw new ActionError(FINALE_ON);
       if (draft.halfTime) {
         draft.halfTime = false;
         fx.label = 'Half-time break ended';
@@ -181,7 +200,8 @@ export function createEngine(registry, { globalPoints = {}, halfTimeAfterGame = 
       switch (draft.phase) {
         case 'lobby': {
           const next = nextPlayable(draft);
-          if (!next) throw new ActionError('All playable games have been played.');
+          // All games played: Space (again) opens the final screen
+          if (!next) return openFinale(draft, fx);
           return startFormat(draft, next.id, fx);
         }
         case 'intro':
@@ -216,12 +236,15 @@ export function createEngine(registry, { globalPoints = {}, halfTimeAfterGame = 
             draft.buzzer = closedBuzzer();
             draft.halfTime = breakNow;
             fx.label = breakNow ? 'Half-time break' : 'Back to overview';
+            // After the standings of the last game: the final screen
+            if (!breakNow && !nextPlayable(draft)) openFinale(draft, fx);
           }
           return;
       }
     },
 
     startFormat(draft, payload, fx) {
+      if (draft.finale) throw new ActionError(FINALE_ON);
       if (draft.halfTime) throw new ActionError('The half-time break is on – end it first (Space).');
       if (draft.phase !== 'lobby') throw new ActionError('Games can only be started from the overview.');
       startFormat(draft, String(payload.id ?? ''), fx);
@@ -236,7 +259,7 @@ export function createEngine(registry, { globalPoints = {}, halfTimeAfterGame = 
     buzz(draft, payload, fx) {
       const { team } = payload;
       assertTeam(team);
-      if (draft.halfTime || draft.phase !== 'play' || !draft.buzzer?.open?.[team]) return;
+      if (draft.finale || draft.halfTime || draft.phase !== 'play' || !draft.buzzer?.open?.[team]) return;
       draft.buzzer = { open: { A: false, B: false }, winner: team };
       fx.effects.push({ sound: 'buzz' }, { buzz: team });
       fx.label = `Buzz: ${draft.teams[team]}${payload.source === 'manual' ? ' (manual)' : ''}`;
@@ -272,8 +295,18 @@ export function createEngine(registry, { globalPoints = {}, halfTimeAfterGame = 
 
     // Half-time break on/off (button in the host view, any time)
     toggleHalfTime(draft, payload, fx) {
+      if (draft.finale) throw new ActionError(FINALE_ON);
       draft.halfTime = typeof payload.on === 'boolean' ? payload.on : !draft.halfTime;
       fx.label = draft.halfTime ? 'Half-time break started' : 'Half-time break ended';
+    },
+
+    // Final screen on/off (button in the host view, any time)
+    toggleFinale(draft, payload, fx) {
+      const on = typeof payload.on === 'boolean' ? payload.on : !draft.finale;
+      if (on === Boolean(draft.finale)) return;
+      if (on) return openFinale(draft, fx);
+      draft.finale = false;
+      fx.label = 'Final screen closed';
     },
 
     setTeams(draft, payload, fx) {
@@ -345,6 +378,7 @@ export function createEngine(registry, { globalPoints = {}, halfTimeAfterGame = 
       })),
       next: next ? { id: next.id, name: next.name, color: next.color, number: gameNumber(next.id) } : null,
       halfTime: Boolean(state.halfTime),
+      finale: Boolean(state.finale),
       halfTimeAfter: halfTimeAfterGame,
       buzzer: state.buzzer ?? closedBuzzer(),
       format,
@@ -364,6 +398,7 @@ export function createEngine(registry, { globalPoints = {}, halfTimeAfterGame = 
     state.done = state.done.filter((id) => registry.get(id));
     if (!state.buzzer || state.phase !== 'play') state.buzzer = closedBuzzer();
     state.halfTime = state.halfTime === true;
+    state.finale = state.finale === true;
     if (!Array.isArray(state.introRules)) state.introRules = [];
     return state;
   }

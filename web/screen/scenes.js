@@ -9,6 +9,7 @@ import { createLowerThird, createScorebug } from './parts.js';
 import { createSummaryScene } from './summary.js';
 
 export function sceneKey(view) {
+  if (view.finale) return 'finale';
   if (view.halfTime) return 'halftime';
   switch (view.phase) {
     case 'intro':
@@ -22,6 +23,7 @@ export function sceneKey(view) {
 }
 
 export function createScene(view, ctx) {
+  if (view.finale) return createFinaleScene(ctx);
   if (view.halfTime) return createLobbyScene(ctx, { halfTime: true });
   switch (view.phase) {
     case 'intro':
@@ -100,6 +102,52 @@ function createLobbyScene(ctx, { halfTime = false } = {}) {
         setText(nextName, 'All games played');
         nextSwatch.style.background = 'var(--red)';
       }
+    },
+  };
+}
+
+// ------------------------------------------------------------ Final screen
+
+// "WINNER" + team name large, below the final global points of both teams.
+// Tie: "IT'S A TIE!" with both teams. Only a one-time entrance animation.
+function createFinaleScene(ctx) {
+  const kicker = h('div', { class: 'finale-kicker label' });
+  const badge = h('div', { class: 'finale-badge display' });
+  const name = h('h1', { class: 'finale-name display' });
+  const cols = {};
+  for (const team of ['A', 'B']) {
+    cols[team] = { name: h('div', { class: 'finale-team-name display' }), total: h('div', { class: 'finale-total display num' }) };
+  }
+  const column = (team) => h('div', { class: 'finale-team' }, cols[team].name, cols[team].total);
+  const el = h(
+    'div',
+    { class: 'scene scene-finale' },
+    h('div', { class: 'finale-head' }, kicker, badge, name),
+    testbars(),
+    h('div', { class: 'finale-teams' }, column('A'), h('div', { class: 'finale-sep display' }, ':'), column('B')),
+  );
+
+  return {
+    el,
+    update(view, { entering, animate }) {
+      const { A, B } = view.totalPoints;
+      const winner = A > B ? 'A' : B > A ? 'B' : null;
+      setText(kicker, `${ctx.config.title || 'Quiz Night'} · Final standings`);
+      setText(badge, winner ? 'Winner' : "It's a tie!");
+      el.classList.toggle('is-tie', !winner);
+      const title = winner ? view.teams[winner] : `${view.teams.A} & ${view.teams.B}`;
+      if (name.textContent !== title) {
+        setText(name, title);
+        const fit = () => fitText(name, { max: winner ? 230 : 120, min: 60, maxHeight: winner ? 300 : 280 });
+        fit();
+        document.fonts?.ready.then(fit);
+      }
+      for (const team of ['A', 'B']) {
+        setText(cols[team].name, view.teams[team]);
+        setText(cols[team].total, formatNumber(view.totalPoints[team]));
+        cols[team].total.classList.toggle('is-winner', winner === team);
+      }
+      if (entering) el.classList.toggle('is-animated', animate);
     },
   };
 }
