@@ -10,9 +10,16 @@
 //   faceoff    – question on the TV, both buzzers open. The team that buzzes
 //                first answers, then the other one (no buzzer). The host
 //                reveals the matching answer (points go into the bank) or
-//                presses X (big X, does NOT count as a strike). If neither
-//                hit the board the host reopens the buzzers. The host picks
-//                the face-off winner himself.
+//                presses X (big X, does NOT count as a strike).
+//                The face-off winner follows automatically:
+//                  · the first answer is the top answer      → first team
+//                  · first lower answer, then X             → first team
+//                  · first X, then any answer               → second team
+//                  · both answers: the higher one wins (same points → the
+//                    host decides with Q / P)
+//                  · both X → the buzzers open again by themselves
+//                The host can always pick the winner by hand (Q / P) or
+//                reopen the buzzers (B).
 //   playOrPass – the winner says "Play" or "Pass"; the host picks the team
 //                that plays.
 //   playing    – reveal answers (points into the bank) or X = strike.
@@ -33,7 +40,8 @@
 //   bank     – points in the bank of this round
 //   strikes  – 0–3 (playing phase)
 //   xCount   – every X of this round (the TV flashes the big X when it grows)
-//   faceoff  – { buzzed: team | null, answers: number of face-off answers since the last opening }
+//   faceoff  – { buzzed: team | null, answers: number of face-off answers since the last opening,
+//                first: null | 'x' | slot of the first answer }
 //   faceoffWinner, playing – teams (null until chosen)
 //   result   – { team, amount, how } at the end of the round
 //   results  – [{ nr, question, team, amount, how }]
@@ -79,12 +87,13 @@ function freshRound(s) {
   s.bank = 0;
   s.strikes = 0;
   s.xCount = 0;
-  s.faceoff = { buzzed: null, answers: 0 };
+  s.faceoff = newFaceoff();
   s.faceoffWinner = null;
   s.playing = null;
   s.result = null;
 }
 
+const newFaceoff = () => ({ buzzed: null, answers: 0, first: null });
 const round = (s) => s.rounds[s.index];
 const allRevealed = (s) => s.revealed.every(Boolean);
 /** Who answers in the face-off right now: first the buzzing team, then the other one */
@@ -92,6 +101,19 @@ function faceoffAnswering(s) {
   const f = s.faceoff;
   if (!f.buzzed || f.answers >= 2) return null;
   return f.answers === 0 ? f.buzzed : other(f.buzzed);
+}
+
+/** The face-off is decided: the winner says "Play" or "Pass". Returns the label text. */
+function winFaceoff(s, api, team, why) {
+  s.faceoffWinner = team;
+  s.step = 'playOrPass';
+  api.buzzer.reset();
+  return `${api.teams[team]} wins the face-off (${why})`;
+}
+
+/** Highest points among the answers still hidden (incl. the one being revealed) */
+function bestHidden(s) {
+  return Math.max(...round(s).answers.filter((_, i) => !s.revealed[i]).map((a) => a.points));
 }
 
 function endRound(s, api, team, how) {
@@ -126,12 +148,12 @@ export default {
       switch (s.step) {
         case 'ready':
           s.step = 'faceoff';
-          s.faceoff = { buzzed: null, answers: 0 };
+          s.faceoff = newFaceoff();
           api.buzzer.open(['A', 'B']);
           api.label(`Round ${s.index + 1}: face-off, buzzers open`);
           return;
         case 'faceoff':
-          api.fail('Face-off: reveal an answer (1–8) or X – then pick the face-off winner.');
+          api.fail('Face-off: reveal an answer (1–8) or X – the face-off winner follows automatically (or Q / P).');
           break;
         case 'playOrPass':
           api.fail('Play or pass: pick the team that plays.');
@@ -161,11 +183,27 @@ export default {
       if (s.step === 'faceoff') {
         const team = faceoffAnswering(s);
         if (!team) api.fail(s.faceoff.buzzed ? 'Both have answered – pick the face-off winner or reopen the buzzers.' : 'Wait for the buzzer first.');
+        const f = s.faceoff;
+        const top = answer.points >= bestHidden(s);
         s.revealed[slot] = 'board';
         s.bank += answer.points;
-        s.faceoff.answers += 1;
+        f.answers += 1;
         api.sound('reveal');
-        api.label(`Face-off ${api.teams[team]}: "${answer.text}" (${answer.points})`);
+        let msg = `Face-off ${api.teams[team]}: "${answer.text}" (${answer.points})`;
+        if (f.answers === 1) {
+          f.first = slot;
+          if (top) msg += ` – ${winFaceoff(s, api, team, 'top answer')}`;
+        } else if (f.first === 'x') {
+          msg += ` – ${winFaceoff(s, api, team, `${api.teams[other(team)]} missed`)}`;
+        } else if (!Number.isInteger(f.first)) {
+          msg += ' – pick the face-off winner (Q / P)';
+        } else {
+          const firstPoints = round(s).answers[f.first].points;
+          if (answer.points > firstPoints) msg += ` – ${winFaceoff(s, api, team, 'higher answer')}`;
+          else if (answer.points < firstPoints) msg += ` – ${winFaceoff(s, api, other(team), 'higher answer')}`;
+          else msg += ' – same points: pick the face-off winner (Q / P)';
+        }
+        api.label(msg);
         return;
       }
       s.revealed[slot] = 'board';
@@ -191,10 +229,24 @@ export default {
       if (s.step === 'faceoff') {
         const team = faceoffAnswering(s);
         if (!team) api.fail(s.faceoff.buzzed ? 'Both have answered – pick the face-off winner or reopen the buzzers.' : 'Wait for the buzzer first.');
-        s.faceoff.answers += 1;
+        const f = s.faceoff;
+        f.answers += 1;
         s.xCount += 1;
         api.sound('strike');
-        api.label(`Face-off ${api.teams[team]}: not on the board`);
+        let msg = `Face-off ${api.teams[team]}: not on the board`;
+        if (f.answers === 1) {
+          f.first = 'x';
+        } else if (f.first === 'x') {
+          // Nobody hit the board: the buzzers open again by themselves
+          s.faceoff = newFaceoff();
+          api.buzzer.open(['A', 'B']);
+          msg += ' – nobody on the board, buzzers open again';
+        } else if (Number.isInteger(f.first)) {
+          msg += ` – ${winFaceoff(s, api, other(team), 'only answer on the board')}`;
+        } else {
+          msg += ' – pick the face-off winner (Q / P)';
+        }
+        api.label(msg);
         return;
       }
       if (s.step === 'playing') {
@@ -222,16 +274,17 @@ export default {
     // B: both missed the board in the face-off – buzzers open again
     reopen(s, payload, api) {
       if (s.step !== 'faceoff') api.fail('The buzzers can only be reopened in the face-off.');
-      s.faceoff = { buzzed: null, answers: 0 };
+      s.faceoff = newFaceoff();
       api.buzzer.open(['A', 'B']);
       api.label('Face-off: buzzers open again');
     },
 
-    // Q / P: the host decides who won the face-off
+    // Q / P: the host picks the face-off winner by hand (or corrects the automatic one)
     faceoffWinner(s, payload, api) {
-      if (s.step !== 'faceoff') api.fail('There is no face-off running.');
+      if (s.step !== 'faceoff' && s.step !== 'playOrPass') api.fail('There is no face-off running.');
       const team = payload?.team;
       if (!TEAMS.includes(team)) api.fail('Unknown team.');
+      if (s.step === 'playOrPass' && s.faceoffWinner === team) return;
       s.faceoffWinner = team;
       s.step = 'playOrPass';
       api.buzzer.reset();
@@ -301,6 +354,7 @@ export default {
       question: r.question,
       answers: r.answers.map((a, i) => ({ ...a, state: s.revealed[i] })),
       faceoffAnswers: s.faceoff.answers,
+      faceoffFirst: s.step === 'faceoff' ? s.faceoff.first ?? null : null,
       next: next ? { question: next.question } : null,
       warnings: s.warnings,
       results: s.results,

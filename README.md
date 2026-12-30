@@ -138,7 +138,7 @@ Overview ──Space──▶ Intro (GAME 01, name, two rule lines)
 | `1`–`8` | – | – | – | – | – | reveal answer 1–8 |
 | `X` | – | – | – | – | – | wrong (face-off: big X only) / strike |
 | `B` | – | – | – | – | – | face-off: reopen the buzzers |
-| `Q` / `P` | – | – | – | – | – | face-off winner Team A / B |
+| `Q` / `P` | – | – | – | – | – | face-off winner Team A / B by hand (normally automatic) |
 | `D` / `K` | – | – | – | – | – | Team A / B plays (after "Play" or "Pass") |
 | `V` | – | – | – | – | – | after the round: reveal the remaining answers |
 | `A` / `L` | – | keyboard buzzer Team A / B (changeable) | keyboard buzzer Team A / B (changeable) | keyboard buzzer Team A / B (changeable) | – (no buzzers) | keyboard buzzer Team A / B (face-off) |
@@ -281,8 +281,15 @@ Points are always for the team of the round. Game points can go negative. No tim
 
 1. **Face-off.** Call one player per team to the buzzers, then `Space`: the question appears, both buzzers open.
 2. The first to buzz is shown large and answers. Reveal the matching answer (`1`–`8` or click – the points go into the **bank**) or press `X` (big X, **not** a strike).
-3. Not the top answer? The other player answers (no buzzer) – reveal or `X`. The higher answer wins. Neither on the board? `B` reopens the buzzers.
-4. You pick the face-off winner: `Q` (Team A) or `P` (Team B). The website does not decide this itself.
+3. Not the top answer? The other player answers (no buzzer) – reveal or `X`.
+4. **The face-off winner follows automatically:**
+   - first answer is the top answer → the first team wins right away (the other player does not answer)
+   - first a lower answer, then `X` → the first team wins
+   - first `X`, then any answer on the board → the second team wins
+   - two answers → the higher one wins (same points: you decide with `Q` / `P`)
+   - two `X` → the buzzers open again by themselves
+
+   By hand at any time: `Q` (Team A) or `P` (Team B) picks or corrects the winner, `B` reopens the buzzers, `Z` undoes.
 5. The winner says "Play" or "Pass". You pick the team that plays: `D` (Team A) or `K` (Team B).
 6. **Playing.** The team names answers one after another: reveal (`1`–`8`, the field flips) or `X` = strike (big red X, strikes count up).
 7. All answers revealed → the team gets the bank.

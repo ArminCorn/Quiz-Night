@@ -34,12 +34,11 @@ const strike = (run) => act(run, 'strike');
 const buzz = (run, team) => run('core', 'buzz', { team, source: 'key' });
 const sounds = (r) => r.effects.filter((e) => e.sound).map((e) => e.sound);
 
-/** Face-off: A buzzes and hits the top answer, A wins and plays */
+/** Face-off: A buzzes and hits the top answer (wins automatically) and plays */
 function faceoffAPlays(run) {
   space(run); // open the face-off
   buzz(run, 'A');
   reveal(run, 0);
-  act(run, 'faceoffWinner', { team: 'A' });
   act(run, 'play', { team: 'A' });
 }
 
@@ -57,7 +56,10 @@ test('Registry: Survey Says is playable as game 6 in blue; 11 rounds, each exact
   }
   assert.equal(data.rounds[0].question, 'Name a country you would emigrate to.');
   assert.deepEqual(data.rounds[10].answers.map((a) => a.text).slice(0, 2), ['Nicotine / smoking', 'Drugs']);
-  assert.deepEqual(data.rounds[7].answers[4].alternatives, ['peppers', 'jalapeños', 'pepperoni (if the peppers are meant – ask)']);
+  // Pizza: pepperoni means the sausage – grouped with salami
+  assert.equal(data.rounds[7].question, 'Name a pizza topping.');
+  assert.equal(data.rounds[7].answers[1].text, 'Salami / pepperoni');
+  assert.deepEqual(data.rounds[7].answers[4].alternatives, ['peppers', 'jalapeños']);
 });
 
 test('Content check warns when a round does not add up to 100', () => {
@@ -88,10 +90,14 @@ test('Face-off with the top answer → play → board cleared → bank to the pl
   assert.deepEqual(sounds(b), ['buzz']);
   assert.equal(screen().buzzed, 'B');
   assert.equal(screen().answering, 'B');
-  assert.deepEqual(sounds(reveal(run, 0)), ['reveal']);
+  const top = reveal(run, 0);
+  assert.deepEqual(sounds(top), ['reveal']);
   assert.equal(screen().bank, 29);
-  act(run, 'faceoffWinner', { team: 'B' });
+  // Top answer: B wins the face-off right away, A does not answer
   assert.equal(screen().step, 'playOrPass');
+  assert.equal(screen().faceoffWinner, 'B');
+  assert.match(top.label, /Blue wins the face-off \(top answer\)/);
+  assert.deepEqual(get().buzzer.open, { A: false, B: false });
   act(run, 'play', { team: 'B' });
   assert.equal(screen().playing, 'B');
   for (let i = 1; i < 6; i++) reveal(run, i);
@@ -103,28 +109,104 @@ test('Face-off with the top answer → play → board cleared → bank to the pl
   assert.deepEqual(get().formatPoints, { A: 0, B: 100 });
 });
 
-test('Face-off: two X (no strikes), buzzers reopened, then a hit; pass to the other team', () => {
+test('Face-off: two X (no strikes) reopen the buzzers by themselves; lower answer + X → first team; pass', () => {
   const { run, get, screen } = start();
   space(run);
   buzz(run, 'A');
   const x1 = strike(run);
   assert.deepEqual(sounds(x1), ['strike']);
   assert.equal(screen().answering, 'B', 'the other team answers without a buzzer');
-  strike(run);
+  assert.equal(engine.view(get(), 'host').format.faceoffFirst, 'x');
+  assert.deepEqual(get().buzzer.open, { A: false, B: false });
+  const x2 = strike(run);
+  assert.deepEqual(sounds(x2), ['strike']);
   assert.equal(screen().strikes, 0, 'an X in the face-off is not a strike');
   assert.equal(screen().xCount, 2);
-  assert.equal(screen().answering, null);
-  assert.throws(() => reveal(run, 1), /Both have answered/);
-  act(run, 'reopen');
-  assert.deepEqual(get().buzzer.open, { A: true, B: true });
+  assert.equal(screen().step, 'faceoff');
+  assert.equal(screen().buzzed, null);
+  assert.deepEqual(get().buzzer.open, { A: true, B: true }, 'nobody on the board → buzzers open again');
+  assert.throws(() => reveal(run, 1), /Wait for the buzzer/);
   buzz(run, 'B');
-  reveal(run, 3); // Canada 11
-  strike(run); // A: miss → B's answer is higher
-  act(run, 'faceoffWinner', { team: 'B' });
+  reveal(run, 3); // Canada 11 – not the top answer
+  assert.equal(screen().step, 'faceoff');
+  assert.equal(screen().answering, 'A');
+  strike(run); // A: miss → B wins automatically
+  assert.equal(screen().step, 'playOrPass');
+  assert.equal(screen().faceoffWinner, 'B');
+  assert.equal(screen().xCount, 3);
   act(run, 'play', { team: 'A' }); // B passes
   assert.equal(screen().playing, 'A');
   assert.equal(screen().bank, 11);
   assert.equal(screen().strikes, 0);
+});
+
+test('Face-off, both answer: the higher answer wins (either order); first X + any answer → second team', () => {
+  // A buzzes: Portugal 10, then B: Canada 11 → B
+  let g = start();
+  space(g.run);
+  buzz(g.run, 'A');
+  reveal(g.run, 4);
+  const r = reveal(g.run, 3);
+  assert.equal(g.screen().faceoffWinner, 'B');
+  assert.match(r.label, /Blue wins the face-off \(higher answer\)/);
+  assert.equal(g.screen().bank, 21);
+  // A buzzes: Canada 11, then B: Portugal 10 → A
+  g = start();
+  space(g.run);
+  buzz(g.run, 'A');
+  reveal(g.run, 3);
+  reveal(g.run, 4);
+  assert.equal(g.screen().faceoffWinner, 'A');
+  // A buzzes: X, then B: the lowest answer (8) → B
+  g = start();
+  space(g.run);
+  buzz(g.run, 'A');
+  strike(g.run);
+  reveal(g.run, 6);
+  assert.equal(g.screen().step, 'playOrPass');
+  assert.equal(g.screen().faceoffWinner, 'B');
+  assert.equal(g.screen().bank, 8);
+});
+
+test('Face-off: same points → the host decides; Q / P corrects an automatic winner', () => {
+  const { run, screen, host } = start();
+  // Round 2 (ice cream): answers 2 and 3 both have 16 points
+  faceoffAPlays(run);
+  for (let i = 0; i < 4; i++) strike(run);
+  space(run);
+  space(run);
+  buzz(run, 'B');
+  reveal(run, 1);
+  const r = reveal(run, 2);
+  assert.match(r.label, /same points/);
+  assert.equal(screen().step, 'faceoff');
+  assert.equal(screen().answering, null);
+  assert.throws(() => strike(run), /Both have answered/);
+  act(run, 'faceoffWinner', { team: 'A' });
+  assert.equal(screen().faceoffWinner, 'A');
+  assert.equal(screen().step, 'playOrPass');
+  // Correction in "play or pass": Q / P switch the winner, the same team again changes nothing
+  act(run, 'faceoffWinner', { team: 'B' });
+  assert.equal(host().faceoffWinner, 'B');
+  assert.equal(act(run, 'faceoffWinner', { team: 'B' }).changed, false);
+  act(run, 'play', { team: 'B' });
+  assert.throws(() => act(run, 'faceoffWinner', { team: 'A' }), /no face-off/);
+});
+
+test('Face-off: with two equal top answers either one wins right away', () => {
+  const { run, screen } = start();
+  // Rounds 1–3 quickly, then round 4 (drinks): 27 and 27 on top
+  for (let i = 0; i < 3; i++) {
+    faceoffAPlays(run);
+    for (let k = 0; k < 4; k++) strike(run);
+    space(run);
+  }
+  space(run);
+  assert.equal(screen().question, 'Name a fun non-alcoholic drink.');
+  buzz(run, 'B');
+  reveal(run, 1); // the second 27
+  assert.equal(screen().step, 'playOrPass');
+  assert.equal(screen().faceoffWinner, 'B');
 });
 
 test('3 strikes → steal right: the stealing team takes the whole bank incl. the steal answer', () => {
@@ -189,12 +271,14 @@ test('Undo takes back every action (also after a restart)', () => {
     step('core', 'next'); // face-off open
     step('core', 'buzz', { team: 'A', source: 'key' });
     step('format', 'strike');
-    step('format', 'strike');
-    step('format', 'reopen');
+    step('format', 'strike'); // both missed → buzzers open again
     step('core', 'buzz', { team: 'B', source: 'key' });
-    step('format', 'reveal', { slot: 0 });
-    step('format', 'faceoffWinner', { team: 'B' });
-    step('format', 'play', { team: 'B' });
+    step('format', 'reveal', { slot: 3 });
+    step('format', 'reopen'); // by hand
+    step('core', 'buzz', { team: 'B', source: 'key' });
+    step('format', 'reveal', { slot: 0 }); // top answer → B wins the face-off
+    step('format', 'faceoffWinner', { team: 'A' }); // correction by hand
+    step('format', 'play', { team: 'B' }); // A passes
     step('format', 'reveal', { slot: 1 });
     step('format', 'strike');
     step('format', 'strike');
@@ -202,7 +286,7 @@ test('Undo takes back every action (also after a restart)', () => {
     step('format', 'reveal', { slot: 2 }); // steal → bank to A
     step('format', 'revealRest');
     step('core', 'next'); // round 2
-    assert.deepEqual(store.state.formatPoints, { A: 63, B: 0 });
+    assert.deepEqual(store.state.formatPoints, { A: 74, B: 0 });
     store = createStore({ dataDir: dir, engine, config });
     assert.equal(store.restored, true);
     for (let i = history.length - 1; i >= 0; i--) {
@@ -239,8 +323,7 @@ test('End early by click: tie → both teams get 6 global points', () => {
   space(run);
   space(run);
   buzz(run, 'B');
-  reveal(run, 0); // round 2: Chocolate 27
-  act(run, 'faceoffWinner', { team: 'B' });
+  reveal(run, 0); // round 2: Chocolate 27 → B wins the face-off
   act(run, 'play', { team: 'B' });
   reveal(run, 7); // Yogurt 3 → 30
   for (let i = 0; i < 3; i++) strike(run);

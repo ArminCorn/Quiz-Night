@@ -74,7 +74,8 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0 24px;
+  gap: 12px;
+  padding: 0 22px;
   border: 3px solid var(--fc, #2c4ba8);
   background: var(--night-2);
 }
@@ -86,6 +87,10 @@
 .ss-bank-num {
   font-size: 72px;
   font-weight: 700;
+}
+/* 100 points (board cleared): three digits must fit next to the label */
+.ss-bank-num.is-long {
+  font-size: 56px;
 }
 .ss-bank-num.is-bumping {
   animation: ss-bump 0.45s var(--ease-out);
