@@ -38,9 +38,9 @@ export default {
       case 'ready':
         return { label: `Open round ${fv.nr}: face-off`, detail: 'One player per team at the buzzers. Shows the question and opens both buzzers.' };
       case 'faceoff':
-        return { label: 'Face-off running', detail: 'Reveal (1–8) or X · B reopens the buzzers · Q / P = face-off winner', disabled: true };
+        return { label: 'Face-off running', detail: 'Reveal (1–8) or X – the face-off winner follows automatically · B reopens the buzzers · Q / P = pick by hand', disabled: true };
       case 'playOrPass':
-        return { label: `${T[fv.faceoffWinner]}: play or pass?`, detail: 'D = Team A plays · K = Team B plays', disabled: true };
+        return { label: `${T[fv.faceoffWinner]}: play or pass?`, detail: `D = ${T.A} plays · K = ${T.B} plays`, disabled: true };
       case 'playing':
         return { label: `${T[fv.playing]} plays`, detail: 'Reveal (1–8) or X for a strike', disabled: true };
       case 'steal':
@@ -141,6 +141,7 @@ function mountScreen(root) {
 
   let bannerTimer = null;
   const fitQuestion = () => fitText(question, { max: 64, min: 34, maxHeight: 150, step: 2 });
+  const fitPhase = () => fitText(phase, { max: 48, min: 22, step: 2 });
   for (const node of [xBox, banner]) node.addEventListener('animationend', () => node.classList.remove('is-playing'));
 
   return {
@@ -170,8 +171,14 @@ function mountScreen(root) {
 
       // Bank, phase, strikes
       setText(bankNum, String(fv.bank));
+      bankNum.classList.toggle('is-long', String(fv.bank).length > 2);
       if (animate && sameRound && prevFv.bank !== fv.bank) replay(bankNum, 'is-bumping');
-      setText(phase, phaseText(fv, T));
+      const phaseStr = phaseText(fv, T);
+      if (phase.textContent !== phaseStr) {
+        setText(phase, phaseStr);
+        fitPhase(); // long team names must not be cut off
+        document.fonts?.ready.then(fitPhase);
+      }
       phase.classList.toggle('is-steal', fv.step === 'steal');
       phase.classList.toggle('is-result', fv.step === 'roundEnd');
       strikeEls.forEach((x, i) => x.classList.toggle('is-on', i < fv.strikes));
@@ -311,10 +318,11 @@ function mountHost(root, { send, buzz }) {
       if (fv.step === 'ready') text = 'Call one player per team to the buzzers, then Space.';
       else if (fv.step === 'faceoff') {
         if (!fv.buzzed) text = 'Buzzers open – wait for the first buzz.';
-        else if (fv.answering) text = `${T[fv.answering]} answers${fv.answering === fv.buzzed ? ' (buzzed first)' : ' (no buzzer)'}: reveal 1–8 or X.`;
-        else text = 'Both have answered: the higher answer wins → Q / P. Nobody on the board → B reopens the buzzers.';
-        if (fv.buzzed && fv.answering) text += ' Top answer? Then pick the winner right away (Q / P).';
-      } else if (fv.step === 'playOrPass') text = `${T[fv.faceoffWinner]} won the face-off – "Play" or "Pass"? D = ${T.A} plays, K = ${T.B} plays.`;
+        else if (fv.answering === fv.buzzed) text = `${T[fv.buzzed]} answers (buzzed first): reveal 1–8 or X. The top answer wins the face-off right away.`;
+        else if (fv.answering && fv.faceoffFirst === 'x') text = `${T[fv.answering]} answers (no buzzer): any answer on the board wins the face-off. X → the buzzers open again.`;
+        else if (fv.answering) text = `${T[fv.answering]} answers (no buzzer): a higher answer wins the face-off; a lower one or X → ${T[fv.buzzed]} wins.`;
+        else text = 'Same points: you decide – Q / P. Or B reopens the buzzers.';
+      } else if (fv.step === 'playOrPass') text = `${T[fv.faceoffWinner]} won the face-off – "Play" or "Pass"? D = ${T.A} plays, K = ${T.B} plays. (Wrong winner? Q / P corrects it, Z undoes.)`;
       else if (fv.step === 'playing') text = `${T[fv.playing]} plays. Strike ${fv.strikes} of 3.`;
       else if (fv.step === 'steal') text = `${T[other(fv.playing)]} may steal: exactly one answer. Reveal it (1–8) → they take the bank, X → ${T[fv.playing]} keeps it.`;
       else if (fv.step === 'roundEnd') text = `${fv.result.amount ? `${T[fv.result.team]} gets ${fv.result.amount}` : 'No points'} (${HOW[fv.result.how]}). V reveals the rest, Space: ${fv.next ? 'next round' : 'end of the game'}.`;
@@ -365,7 +373,7 @@ function mountHost(root, { send, buzz }) {
       btnRest.disabled = !(fv.step === 'roundEnd' && fv.answers.some((a) => !a.state));
       for (const team of TEAMS) {
         winBtn[team].replaceChildren(`Face-off: ${T[team]} wins`, h('kbd', {}, team === 'A' ? 'Q' : 'P'));
-        winBtn[team].disabled = fv.step !== 'faceoff';
+        winBtn[team].disabled = !(fv.step === 'faceoff' || (fv.step === 'playOrPass' && fv.faceoffWinner !== team));
         playBtn[team].replaceChildren(`${T[team]} plays`, h('kbd', {}, team === 'A' ? 'D' : 'K'));
         playBtn[team].disabled = fv.step !== 'playOrPass';
         playBtn[team].classList.toggle('is-winner', fv.step === 'playOrPass' && fv.faceoffWinner === team);

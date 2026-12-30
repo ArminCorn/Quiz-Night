@@ -95,10 +95,10 @@
       "question": "Name a pizza topping.",
       "answers": [
         { "text": "Cheese", "points": 27, "alternatives": ["mozzarella", "burrata"] },
-        { "text": "Salami", "points": 26, "alternatives": ["pepperoni (if the sausage is meant)"] },
+        { "text": "Salami / pepperoni", "points": 26 },
         { "text": "Mushrooms", "points": 15 },
         { "text": "Pineapple", "points": 11 },
-        { "text": "Chili peppers", "points": 8, "alternatives": ["peppers", "jalapeños", "pepperoni (if the peppers are meant – ask)"] },
+        { "text": "Chili peppers", "points": 8, "alternatives": ["peppers", "jalapeños"] },
         { "text": "Tuna", "points": 5 },
         { "text": "Garlic", "points": 4 },
         { "text": "Tomato", "points": 4 }
